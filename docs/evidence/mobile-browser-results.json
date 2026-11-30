@@ -1,0 +1,25 @@
+{
+  "viewport375": {
+    "width": 375,
+    "height": 812,
+    "clientWidth": 360,
+    "scrollWidth": 360,
+    "videoWidth": 322,
+    "duration": 20,
+    "finalTime": 20,
+    "ended": true,
+    "savedProgressSeconds": 20,
+    "refundVideoElements": 0,
+    "oldSessionReplacement": "passed"
+  },
+  "viewport390": {
+    "width": 390,
+    "height": 844,
+    "clientWidth": 375,
+    "scrollWidth": 375,
+    "loginRegisterInputFontPx": 16,
+    "inputHeightPx": 47.59
+  },
+  "method": "Real same-origin iframes with real frontend and API in desktop browser; not real mobile hardware or Safari",
+  "fixture": "Explicit local DEMO source, no real payment"
+}

@@ -1,0 +1,96 @@
+/home/agent/.local/lib/python3.12/site-packages/platformdirs/api.py:441: RuntimeDirWarning: XDG_RUNTIME_DIR /home/agent/.local/run has mode 0755, not 0700, falling back to /tmp/runtime-1000
+  return Path(self.user_runtime_dir)
+Database migrations applied
+Administrator initialized (credentials are not logged)
+Optional demo courses and manual SKU mappings saved; no fake purchases or entitlements
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hw-learning-web@0.1.0 dev
+> vite --host 0.0.0.0 --host 127.0.0.1 --port 5173 --strictPort
+
+
+  VITE v6.4.6  ready in 157 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+7:25:34 PM [vite] http proxy error: /api/v1/health
+Error: connect ECONNREFUSED 127.0.0.1:8000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+7:25:34 PM [vite] http proxy error: /api/v1/health
+Error: connect ECONNREFUSED 127.0.0.1:8000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+7:25:34 PM [vite] http proxy error: /api/v1/health
+Error: connect ECONNREFUSED 127.0.0.1:8000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+INFO:     Started server process [20]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:59046 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59060 - "GET /api/v1/auth/csrf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59070 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59076 - "POST /api/v1/admin/assets HTTP/1.1" 201 Created
+INFO:     127.0.0.1:59088 - "POST /api/v1/admin/courses HTTP/1.1" 201 Created
+INFO:     127.0.0.1:59102 - "POST /api/v1/admin/courses/4c967aee-bf08-4311-9de6-3219e92d49f3/lessons HTTP/1.1" 201 Created
+INFO:     127.0.0.1:59114 - "PATCH /api/v1/admin/courses/4c967aee-bf08-4311-9de6-3219e92d49f3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59122 - "POST /api/v1/admin/shops HTTP/1.1" 201 Created
+INFO:     127.0.0.1:59124 - "POST /api/v1/admin/product-mappings HTTP/1.1" 201 Created
+INFO:     127.0.0.1:59126 - "POST /api/v1/admin/orders HTTP/1.1" 201 Created
+INFO:     127.0.0.1:59142 - "POST /api/v1/admin/order-items/1136d4ca-2db7-4956-a461-3063f0c88a14/verify-payment HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59146 - "POST /api/v1/admin/order-items/1136d4ca-2db7-4956-a461-3063f0c88a14/redeem-codes HTTP/1.1" 201 Created
+INFO:     127.0.0.1:59162 - "GET /api/v1/auth/csrf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59178 - "POST /api/v1/auth/register HTTP/1.1" 201 Created
+INFO:     127.0.0.1:59182 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59192 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59206 - "POST /api/v1/redeem HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59214 - "GET /api/v1/me/courses HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59224 - "POST /api/v1/lessons/b204838b-3359-49b4-a812-33fc9f878c69/play-sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59234 - "GET /api/v1/media/d3523e4c-bbcb-4ed4-947c-5daddc92e2fb HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:59250 - "PUT /api/v1/lessons/b204838b-3359-49b4-a812-33fc9f878c69/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59260 - "GET /api/v1/lessons/b204838b-3359-49b4-a812-33fc9f878c69/progress HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59262 - "POST /api/v1/admin/order-items/1136d4ca-2db7-4956-a461-3063f0c88a14/refunds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59274 - "GET /api/v1/media/d3523e4c-bbcb-4ed4-947c-5daddc92e2fb HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:59276 - "POST /api/v1/lessons/b204838b-3359-49b4-a812-33fc9f878c69/play-sessions HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:59284 - "GET /api/v1/me/courses HTTP/1.1" 200 OK
+{"real_http_workflow": "passed", "checks": 23, "refund_to_next_media_denial_seconds": 0.0289, "video_range": "206 / 1024 bytes", "progress": "17 seconds persisted", "refund": "media and new playback denied"}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [20]
+7:25:35 PM [vite] http proxy error: /api/v1/health
+Error: connect ECONNREFUSED 127.0.0.1:8000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+7:25:36 PM [vite] http proxy error: /api/v1/health
+Error: connect ECONNREFUSED 127.0.0.1:8000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+7:25:36 PM [vite] http proxy error: /api/v1/health
+Error: connect ECONNREFUSED 127.0.0.1:8000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+7:25:36 PM [vite] http proxy error: /api/v1/health
+Error: connect ECONNREFUSED 127.0.0.1:8000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+7:25:36 PM [vite] http proxy error: /api/v1/health
+Error: connect ECONNREFUSED 127.0.0.1:8000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+7:25:36 PM [vite] http proxy error: /api/v1/health
+Error: connect ECONNREFUSED 127.0.0.1:8000
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+INFO:     Started server process [162]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:59364 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59380 - "GET /api/v1/auth/csrf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59392 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59402 - "GET /api/v1/courses/4c967aee-bf08-4311-9de6-3219e92d49f3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59416 - "GET /api/v1/admin/orders?q=DEMO-HTTP-50037b32830d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59432 - "GET /api/v1/admin/assets?p=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59438 - "GET /api/v1/admin/assets/c6c0077f-c436-4820-9bb2-eed9df81343e/source HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59448 - "GET /api/v1/admin/courses?p=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59464 - "PATCH /api/v1/admin/courses/4c967aee-bf08-4311-9de6-3219e92d49f3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59476 - "PATCH /api/v1/admin/courses/73cc2bf5-caef-40ef-af88-746b91ff430c HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59486 - "PATCH /api/v1/admin/courses/92ca54ff-c459-4913-b5f1-6021f66e76e7 HTTP/1.1" 200 OK
+{"restart_persistence": "passed", "checks": 8, "database": "PostgreSQL", "course_and_refunded_order_and_private_video": "persisted"}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [162]

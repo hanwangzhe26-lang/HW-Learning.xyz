@@ -1,0 +1,16 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hw-learning-web@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /workspace/scratch/85b590d51d2f/hw-learning/frontend
+
+ ✓ tests/api.test.ts (6 tests) 8ms
+ ✓ tests/store.test.ts (3 tests) 10ms
+
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Start at  19:29:42
+   Duration  494ms (transform 118ms, setup 0ms, collect 197ms, tests 18ms, environment 0ms, prepare 156ms)
+

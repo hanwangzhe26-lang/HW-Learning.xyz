@@ -1,0 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hw-learning-web@0.1.0 build
+> vue-tsc --noEmit && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 3187 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                    0.59 kB │ gzip:  0.43 kB
+dist/assets/index-Dd8jXQTV.css   409.08 kB │ gzip: 58.13 kB
+dist/assets/Student-BbMozJLs.js   25.59 kB │ gzip:  9.38 kB
+dist/assets/Admin-CwohVXnW.js     32.24 kB │ gzip: 10.76 kB
+dist/assets/ticket-CAnnUFgn.js    67.60 kB │ gzip: 24.37 kB
+dist/assets/index-D5wJQTPg.js    173.97 kB │ gzip: 67.22 kB
+✓ built in 4.68s

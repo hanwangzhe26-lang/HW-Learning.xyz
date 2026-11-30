@@ -1,0 +1,5 @@
+/home/agent/.local/lib/python3.12/site-packages/platformdirs/api.py:441: RuntimeDirWarning: XDG_RUNTIME_DIR /home/agent/.local/run has mode 0755, not 0700, falling back to /tmp/runtime-1000
+  return Path(self.user_runtime_dir)
+{"real_http_workflow": "passed", "checks": 23, "refund_to_next_media_denial_seconds": 0.0274, "video_range": "206 / 1024 bytes", "progress": "17 seconds persisted", "refund": "media and new playback denied"}
+{"native_nginx": "passed", "production_static_app": true, "CSP": true, "oversized_body": 413, "spoofed_forwarded_ip_burst": "limited", "listen": "8080 instead of container 80", "upstream": "loopback instead of container DNS"}
+{"backup_restore": "passed", "tables_compared": 20, "rows_compared": 93, "private_videos_sha256_checked": 3, "migration": "0002", "isolated_from_preview": true}

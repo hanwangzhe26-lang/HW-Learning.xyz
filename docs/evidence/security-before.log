@@ -1,0 +1,102 @@
+/home/agent/.local/lib/python3.12/site-packages/platformdirs/api.py:441: RuntimeDirWarning: XDG_RUNTIME_DIR /home/agent/.local/run has mode 0755, not 0700, falling back to /tmp/runtime-1000
+  return Path(self.user_runtime_dir)
+Database migrations applied
+FFFFFF...                                                                [100%]
+=================================== FAILURES ===================================
+_________ test_malformed_csrf_header_is_rejected_without_server_error __________
+
+    @pytest.mark.asyncio
+    async def test_malformed_csrf_header_is_rejected_without_server_error():
+        c=Client();await c.call('GET','/auth/csrf')
+        c.http._transport.raise_app_exceptions=False
+        r=await c.http.post('/api/v1/auth/logout',headers=[(b'x-csrf-token',b'\xff')])
+>       assert r.status_code==403,r.text
+E       AssertionError: {"code":"INTERNAL_ERROR","message":"服务处理失败，请使用请求编号联系管理员","request_id":"9330c90f-a408-491c-8271-8109121be032"}
+E       assert 500 == 403
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/test_security_regressions.py:14: AssertionError
+__________________ test_csrf_bootstrap_is_stable_across_tabs ___________________
+
+    @pytest.mark.asyncio
+    async def test_csrf_bootstrap_is_stable_across_tabs():
+        c=Client();first=(await c.http.get('/api/v1/auth/csrf')).json()['csrf_token']
+        second=(await c.http.get('/api/v1/auth/csrf')).json()['csrf_token']
+>       assert first==second,'Opening another tab must not invalidate existing tab CSRF state'
+E       AssertionError: Opening another tab must not invalidate existing tab CSRF state
+E       assert '2b688622aa64...8ae40ccd5b665' == '4c58f9f8f4a5...48396a9841343'
+E         
+E         - [REDACTED_CSRF]
+E         + [REDACTED_CSRF]
+
+tests/test_security_regressions.py:20: AssertionError
+________ test_partial_refund_not_relabelled_paid_by_repeat_verification ________
+
+    @pytest.mark.asyncio
+    async def test_partial_refund_not_relabelled_paid_by_repeat_verification():
+        a,*_=await account('superadmin');c,l,asset,shop=await course_setup(a)
+        o=await ok(a,'POST','/admin/orders',{'shop_id':shop['id'],'external_order_id':'MULTI-'+unique(),'source':'demo','items':[{'external_line_id':str(n),'sku':'SKU1','amount':10000} for n in (1,2)]},201)
+        for i in o['items']:await ok(a,'POST','/admin/order-items/'+i['id']+'/verify-payment',{'reason':'人工核验测试'})
+        await refund(a,o['items'][0]);await ok(a,'POST','/admin/order-items/'+o['items'][1]['id']+'/verify-payment',{'reason':'重复核验测试'})
+>       with SessionLocal() as db:assert db.get(Order,o['id']).status=='partially_refunded'
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'paid_verified' == 'partially_refunded'
+E         
+E         - partially_refunded
+E         + paid_verified
+
+tests/test_security_regressions.py:28: AssertionError
+___________ test_invalid_range_cannot_raise_integer_conversion_error ___________
+
+    @pytest.mark.asyncio
+    async def test_invalid_range_cannot_raise_integer_conversion_error():
+        a,*_=await account('superadmin');s,*_=await account();c,l,asset,shop=await course_setup(a);o,i=await order_setup(a,shop);code=await issue(a,i);await ok(s,'POST','/redeem',{'code':code['plaintext']});g=await ok(s,'POST','/lessons/'+l['id']+'/play-sessions',{})
+        s.http._transport.raise_app_exceptions=False
+        r=await s.call('GET','/media/'+g['session_id'],headers={'range':'bytes='+('9'*5000)+'-'})
+>       assert r.status_code==416,r.text
+E       AssertionError: {"code":"INTERNAL_ERROR","message":"服务处理失败，请使用请求编号联系管理员","request_id":"5959bd32-c377-46ad-958c-1dfaf500e51b"}
+E       assert 500 == 416
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/test_security_regressions.py:35: AssertionError
+________ test_concurrent_password_changes_only_one_can_use_old_password ________
+
+    @pytest.mark.asyncio
+    async def test_concurrent_password_changes_only_one_can_use_old_password():
+        a,u,name,pw=await account();b=Client();await b.login(name,pw)
+        results=await asyncio.gather(a.call('POST','/auth/password/change',{'old_password':pw,'new_password':pw+'A'}),b.call('POST','/auth/password/change',{'old_password':pw,'new_password':pw+'B'}))
+        codes=sorted(r.status_code for r in results)
+>       assert codes[0]==200 and codes[1] in (401,403),codes
+E       AssertionError: [200, 200]
+E       assert (200 == 200 and 200 in (401, 403))
+
+tests/test_security_regressions.py:42: AssertionError
+__________ test_huge_order_amount_is_validation_error_not_db_overflow __________
+
+    @pytest.mark.asyncio
+    async def test_huge_order_amount_is_validation_error_not_db_overflow():
+        a,*_=await account('superadmin');c,l,asset,shop=await course_setup(a);a.http._transport.raise_app_exceptions=False
+        r=await a.call('POST','/admin/orders',{'shop_id':shop['id'],'external_order_id':unique(),'items':[{'external_line_id':'1','sku':'SKU1','amount':10**40}]})
+>       assert r.status_code==422,r.text
+E       AssertionError: {"code":"INTERNAL_ERROR","message":"服务处理失败，请使用请求编号联系管理员","request_id":"6f5d6472-cce6-4359-a239-4dda1d240b52"}
+E       assert 500 == 422
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/test_security_regressions.py:48: AssertionError
+=============================== warnings summary ===============================
+../../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_security_regressions.py::test_malformed_csrf_header_is_rejected_without_server_error
+FAILED tests/test_security_regressions.py::test_csrf_bootstrap_is_stable_across_tabs
+FAILED tests/test_security_regressions.py::test_partial_refund_not_relabelled_paid_by_repeat_verification
+FAILED tests/test_security_regressions.py::test_invalid_range_cannot_raise_integer_conversion_error
+FAILED tests/test_security_regressions.py::test_concurrent_password_changes_only_one_can_use_old_password
+FAILED tests/test_security_regressions.py::test_huge_order_amount_is_validation_error_not_db_overflow
+6 failed, 3 passed, 1 warning in 3.93s

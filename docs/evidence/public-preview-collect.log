@@ -1,0 +1,76 @@
+/home/agent/.local/lib/python3.12/site-packages/platformdirs/api.py:441: RuntimeDirWarning: XDG_RUNTIME_DIR /home/agent/.local/run has mode 0755, not 0700, falling back to /tmp/runtime-1000
+  return Path(self.user_runtime_dir)
+Database migrations applied
+tests/test_acceptance_completion.py::test_purchase_state_sequences_match_independent_access_oracle[19]
+tests/test_acceptance_completion.py::test_purchase_state_sequences_match_independent_access_oracle[43]
+tests/test_acceptance_completion.py::test_purchase_state_sequences_match_independent_access_oracle[71]
+tests/test_acceptance_completion.py::test_disabled_account_can_recover_after_operator_reenables_it
+tests/test_acceptance_completion.py::test_course_and_lesson_unpublish_restore_does_not_destroy_paid_rights
+tests/test_acceptance_completion.py::test_slow_body_deadline_returns_408_and_service_recovers
+tests/test_acceptance_completion.py::test_one_ip_cannot_fill_all_normal_request_slots
+tests/test_acceptance_completion.py::test_request_body_deadline_does_not_cut_off_finished_body_streams
+tests/test_availability_and_access.py::test_password_whitespace_is_preserved_for_valid_users
+tests/test_availability_and_access.py::test_anonymous_upload_is_denied_before_body_parsing
+tests/test_availability_and_access.py::test_operator_upload_is_denied_before_body_parsing
+tests/test_availability_and_access.py::test_denied_request_flood_does_not_amplify_audit_rows
+tests/test_availability_and_access.py::test_audit_storage_failure_does_not_change_authorization_response
+tests/test_availability_and_access.py::test_parallel_password_work_is_bounded
+tests/test_availability_and_access.py::test_large_query_and_page_are_rejected_without_db_overflow
+tests/test_availability_and_access.py::test_existing_legacy_passwords_still_work_and_change_to_exact
+tests/test_availability_and_access.py::test_lost_redeem_response_can_recover_owned_course_without_double_grant
+tests/test_availability_and_access.py::test_body_limit_checks_content_length_and_streamed_json
+tests/test_availability_and_access.py::test_slow_authorized_upload_does_not_block_other_users
+tests/test_availability_and_access.py::test_abusive_ip_is_limited_while_another_client_stays_healthy
+tests/test_availability_and_access.py::test_forwarded_address_is_only_accepted_from_configured_proxy
+tests/test_availability_and_access.py::test_database_lock_timeout_returns_retryable_response_and_recovers
+tests/test_public_preview.py::test_public_preview_requires_explicit_test_media_mode[https://sample.trycloudflare.com]
+tests/test_public_preview.py::test_public_preview_requires_explicit_test_media_mode[https://test.example.org]
+tests/test_public_preview.py::test_preview_rejects_unsafe_or_ambiguous_origins[http://sample.trycloudflare.com]
+tests/test_public_preview.py::test_preview_rejects_unsafe_or_ambiguous_origins[https://localhost]
+tests/test_public_preview.py::test_preview_rejects_unsafe_or_ambiguous_origins[https://127.0.0.1]
+tests/test_public_preview.py::test_preview_rejects_unsafe_or_ambiguous_origins[https://user:pass@example.org]
+tests/test_public_preview.py::test_preview_rejects_unsafe_or_ambiguous_origins[https://example.org/path]
+tests/test_public_preview.py::test_preview_rejects_unsafe_or_ambiguous_origins[https://example.org?x=1]
+tests/test_public_preview.py::test_preview_rejects_unsafe_or_ambiguous_origins[https://example.org#fragment]
+tests/test_public_preview.py::test_formal_deployment_cannot_silently_use_local_video
+tests/test_public_preview.py::test_preview_configuration_round_trip_keeps_password_bytes
+tests/test_public_preview.py::test_tunnel_output_does_not_treat_documentation_or_malicious_url_as_success
+tests/test_public_preview.py::test_preview_disallows_manual_orders_and_keeps_demo_flow
+tests/test_public_preview.py::test_https_preview_login_uses_secure_session_cookies
+tests/test_security_regressions.py::test_malformed_csrf_header_is_rejected_without_server_error
+tests/test_security_regressions.py::test_csrf_bootstrap_is_stable_across_tabs
+tests/test_security_regressions.py::test_partial_refund_not_relabelled_paid_by_repeat_verification
+tests/test_security_regressions.py::test_invalid_range_cannot_raise_integer_conversion_error
+tests/test_security_regressions.py::test_concurrent_password_changes_only_one_can_use_old_password
+tests/test_security_regressions.py::test_huge_order_amount_is_validation_error_not_db_overflow
+tests/test_security_regressions.py::test_auditor_operator_and_student_cannot_change_roles
+tests/test_security_regressions.py::test_same_user_other_login_cannot_copy_playback_link
+tests/test_security_regressions.py::test_sql_and_html_input_is_data_not_executable
+tests/test_security_regressions.py::test_video_probe_timeout_is_controlled_and_leaves_no_orphan
+tests/test_security_regressions.py::test_strict_money_and_registration_mass_assignment
+tests/test_security_regressions.py::test_expired_entitlement_is_not_usable_even_if_status_active
+tests/test_security_regressions.py::test_refund_races_playback_replacement_without_deadlock_or_live_rights
+tests/test_workflow.py::test_s0_health_and_database_schema
+tests/test_workflow.py::test_a01_auth_password_sessions_and_persistence
+tests/test_workflow.py::test_a02_a03_rbac_csrf_and_source_isolation
+tests/test_workflow.py::test_a04_upload_publish_metadata_and_integrity
+tests/test_workflow.py::test_a05_a06_a10_a11_real_delivery_range_progress_and_idor
+tests/test_workflow.py::test_a07_concurrent_redeem_one_success
+tests/test_workflow.py::test_a08_a09_invalid_expired_void_unpaid_and_duplicates
+tests/test_workflow.py::test_a12_concurrency_timeout_and_disable
+tests/test_workflow.py::test_a13_a14_refund_independent_purchase_and_revocation_window
+tests/test_workflow.py::test_a15_refund_redeem_race_and_idempotency
+tests/test_workflow.py::test_a16_a18_a19_statistics_audit_immutability_and_redaction
+tests/test_workflow.py::test_role_assignment_and_adapter_failure
+tests/test_workflow.py::test_stream_rechecks_authorization_between_chunks
+
+=============================== warnings summary ===============================
+../../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+62 tests collected in 0.51s

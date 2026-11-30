@@ -1,0 +1,1 @@
+{"name":"hw-learning","private":true,"scripts":{"dev":"python scripts/serve.py"}}

@@ -1,0 +1,64 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hw-learning-web@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /workspace/scratch/85b590d51d2f/hw-learning/frontend
+
+ ✓ tests/api.test.ts (6 tests) 10ms
+ ❯ tests/store.test.ts (3 tests | 3 failed) 22ms
+   × authentication state races > does not clear a valid account on transient network failure 16ms
+     → promise resolved "undefined" instead of rejecting
+   × authentication state races > shares in-flight identity checks 2ms
+     → expected "spy" to be called 1 times, but got 2 times
+   × authentication state races > cannot restore stale account data after logout 2ms
+     → expected { id: 'old-account' } to be null
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/store.test.ts > authentication state races > does not clear a valid account on transient network failure
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected: 
+Error {
+  "message": "rejected promise",
+}
+
++ Received: 
+undefined
+
+ ❯ tests/store.test.ts:8:189
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/store.test.ts > authentication state races > shares in-flight identity checks
+AssertionError: expected "spy" to be called 1 times, but got 2 times
+ ❯ tests/store.test.ts:9:196
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/store.test.ts > authentication state races > cannot restore stale account data after logout
+AssertionError: expected { id: 'old-account' } to be null
+
+- Expected: 
+null
+
++ Received: 
+{
+  "id": "old-account",
+}
+
+ ❯ tests/store.test.ts:10:261
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 6 passed (9)
+   Start at  19:29:15
+   Duration  576ms (transform 145ms, setup 0ms, collect 230ms, tests 32ms, environment 0ms, prepare 192ms)
+

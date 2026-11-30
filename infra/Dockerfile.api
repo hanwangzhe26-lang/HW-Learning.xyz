@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+WORKDIR /app/backend
+COPY backend/requirements.lock /app/backend/
+RUN pip install --no-cache-dir -r requirements.lock
+COPY backend /app/backend
+COPY scripts /app/scripts
+RUN useradd --create-home hw && mkdir -p /data/private-media && chown -R hw:hw /data /app
+USER hw
+EXPOSE 8000
+CMD ["python", "/app/scripts/container_start.py"]

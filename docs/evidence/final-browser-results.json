@@ -1,0 +1,17 @@
+{
+  "desktopCssViewport": 1440,
+  "desktopClientWidth": 1425,
+  "desktopScrollWidth": 1425,
+  "mobileAdminDenied": {
+    "clientWidth": 375,
+    "scrollWidth": 375,
+    "currentRole": "student"
+  },
+  "mobileKeyboard": {
+    "menuAfterEscape": false,
+    "searchEnter": "passed",
+    "emptySearchText": "未找到匹配课程",
+    "maxSearchLength": 160
+  },
+  "limits": "Desktop CSS iframe, not real mobile or Safari; authorized admin UI not tested"
+}

@@ -1,0 +1,203 @@
+/home/agent/.local/lib/python3.12/site-packages/platformdirs/api.py:441: RuntimeDirWarning: XDG_RUNTIME_DIR /home/agent/.local/run has mode 0755, not 0700, falling back to /tmp/runtime-1000
+  return Path(self.user_runtime_dir)
+Database migrations applied
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+____________ test_password_whitespace_is_preserved_for_valid_users _____________
+
+    @pytest.mark.asyncio
+    async def test_password_whitespace_is_preserved_for_valid_users():
+        c=Client();name='spaces_'+unique();raw=' '+secrets.token_urlsafe(16)+' '
+        u=await ok(c,'POST','/auth/register',{'username':name,'password':raw},201)
+>       with SessionLocal() as db:assert passwords.verify(db.get(User,u['id']).password_hash,raw)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_availability_and_access.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/agent/.local/lib/python3.12/site-packages/argon2/_password_hasher.py:258: in verify
+    return verify_secret(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+hash = [REDACTED_TEST_VALUE]
+secret = [REDACTED_TEST_VALUE]
+
+    def verify_secret(hash: bytes, secret: bytes, type: Type) -> Literal[True]:
+        """
+        Verify whether *secret* is correct for *hash* of *type*.
+    
+        Args:
+            hash:
+                An encoded Argon2 hash as returned by :func:`hash_secret`.
+    
+            secret:
+                The secret to verify whether it matches the one in *hash*.
+    
+            type: Type for *hash*.
+    
+        Raises:
+            argon2.exceptions.VerifyMismatchError:
+                If verification fails because *hash* is not valid for *secret* of
+                *type*.
+    
+            argon2.exceptions.VerificationError:
+                If verification fails for other reasons.
+    
+        Returns:
+            ``True`` on success, raise :exc:`~argon2.exceptions.VerificationError`
+            otherwise.
+    
+        .. versionadded:: 16.0.0
+        .. versionchanged:: 16.1.0
+            Raise :exc:`~argon2.exceptions.VerifyMismatchError` on mismatches
+            instead of its more generic superclass.
+        """
+        rv = lib.argon2_verify(
+            ffi.new("char[]", hash),
+            ffi.new("uint8_t[]", secret),
+            len(secret),
+            type.value,
+        )
+    
+        if rv == lib.ARGON2_OK:
+            return True
+    
+        if rv == lib.ARGON2_VERIFY_MISMATCH:
+>           raise VerifyMismatchError(error_to_str(rv))
+E           argon2.exceptions.VerifyMismatchError: The password does not match the supplied hash
+
+/home/agent/.local/lib/python3.12/site-packages/argon2/low_level.py:204: VerifyMismatchError
+_____________ test_anonymous_upload_is_denied_before_body_parsing ______________
+
+    @pytest.mark.asyncio
+>   async def test_anonymous_upload_is_denied_before_body_parsing():await unread_upload(Client(),401)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_availability_and_access.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <tests.test_workflow.Client object at 0x7f5fa457daf0>, status = 401
+
+    async def unread_upload(c,status):
+        if not c.csrf:c.csrf=(await c.http.get('/api/v1/auth/csrf')).json()['csrf_token']
+        reads=[]
+        async def stream():
+            reads.append(True)
+            yield b'--boundary\r\nContent-Disposition: form-data; name="file"; filename="test.mp4"\r\nContent-Type: video/mp4\r\n\r\n'
+            yield (Path(__file__).resolve().parents[2]/'data/demo.mp4').read_bytes()
+            yield b'\r\n--boundary--\r\n'
+        r=await c.http.post('/api/v1/admin/assets',headers={'x-csrf-token':c.csrf,'content-type':'multipart/form-data; boundary=boundary'},content=stream())
+        assert r.status_code==status,r.text
+>       assert not reads,'Unauthorized request body was consumed before permission was checked'
+E       AssertionError: Unauthorized request body was consumed before permission was checked
+E       assert not [True]
+
+tests/test_availability_and_access.py:31: AssertionError
+______________ test_operator_upload_is_denied_before_body_parsing ______________
+
+    @pytest.mark.asyncio
+    async def test_operator_upload_is_denied_before_body_parsing():
+>       c,*_=await account('operator');await unread_upload(c,403)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_availability_and_access.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+c = <tests.test_workflow.Client object at 0x7f5fa442bda0>, status = 403
+
+    async def unread_upload(c,status):
+        if not c.csrf:c.csrf=(await c.http.get('/api/v1/auth/csrf')).json()['csrf_token']
+        reads=[]
+        async def stream():
+            reads.append(True)
+            yield b'--boundary\r\nContent-Disposition: form-data; name="file"; filename="test.mp4"\r\nContent-Type: video/mp4\r\n\r\n'
+            yield (Path(__file__).resolve().parents[2]/'data/demo.mp4').read_bytes()
+            yield b'\r\n--boundary--\r\n'
+        r=await c.http.post('/api/v1/admin/assets',headers={'x-csrf-token':c.csrf,'content-type':'multipart/form-data; boundary=boundary'},content=stream())
+        assert r.status_code==status,r.text
+>       assert not reads,'Unauthorized request body was consumed before permission was checked'
+E       AssertionError: Unauthorized request body was consumed before permission was checked
+E       assert not [True]
+
+tests/test_availability_and_access.py:31: AssertionError
+____________ test_denied_request_flood_does_not_amplify_audit_rows _____________
+
+    @pytest.mark.asyncio
+    async def test_denied_request_flood_does_not_amplify_audit_rows():
+        c=Client()
+        with SessionLocal() as db:before=db.scalar(select(func.count()).select_from(Audit))
+        for _ in range(80):
+            r=await c.call('GET','/definitely-missing')
+            assert r.status_code in (404,429)
+        with SessionLocal() as db:after=db.scalar(select(func.count()).select_from(Audit))
+>       assert after-before<=4,after-before
+E       AssertionError: 80
+E       assert (1563 - 1483) <= 4
+
+tests/test_availability_and_access.py:48: AssertionError
+______ test_audit_storage_failure_does_not_change_authorization_response _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5fa3aaf4a0>
+
+    @pytest.mark.asyncio
+    async def test_audit_storage_failure_does_not_change_authorization_response(monkeypatch):
+        c=Client();await c.call('GET','/auth/csrf');c.http._transport.raise_app_exceptions=False
+        def unavailable(*args,**kwargs):raise RuntimeError('simulated audit storage outage')
+        with monkeypatch.context() as m:
+            m.setattr(main,'audit',unavailable)
+            r=await c.call('GET','/definitely-missing')
+>       assert r.status_code==404,r.text
+E       AssertionError: {"code":"INTERNAL_ERROR","message":"服务处理失败，请使用请求编号联系管理员","request_id":"cd41a908-5915-400d-aed5-476a74204903"}
+E       assert 500 == 404
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/test_availability_and_access.py:57: AssertionError
+____________________ test_parallel_password_work_is_bounded ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5fa3aae390>
+
+    @pytest.mark.asyncio
+    async def test_parallel_password_work_is_bounded(monkeypatch):
+        lock=threading.Lock();active=0;peak=0
+        def simulated_verify(self,*args,**kwargs):
+            nonlocal active,peak
+            with lock:active+=1;peak=max(peak,active)
+            try:time.sleep(.12);return True
+            finally:
+                with lock:active-=1
+        c=Client();await c.call('GET','/auth/csrf')
+        with monkeypatch.context() as m:
+            m.setattr(PasswordHasher,'verify',simulated_verify)
+            results=await asyncio.gather(*[c.call('POST','/auth/login',{'username':'absent_'+unique(),'password':'test-password-long'}) for _ in range(10)])
+>       assert peak<=2,peak
+E       AssertionError: 10
+E       assert 10 <= 2
+
+tests/test_availability_and_access.py:72: AssertionError
+__________ test_large_query_and_page_are_rejected_without_db_overflow __________
+
+    @pytest.mark.asyncio
+    async def test_large_query_and_page_are_rejected_without_db_overflow():
+        c=Client();c.http._transport.raise_app_exceptions=False
+>       assert (await c.call('GET','/courses?p='+str(10**30))).status_code==422
+E       assert 500 == 422
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/test_availability_and_access.py:79: AssertionError
+=============================== warnings summary ===============================
+../../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_availability_and_access.py::test_password_whitespace_is_preserved_for_valid_users
+FAILED tests/test_availability_and_access.py::test_anonymous_upload_is_denied_before_body_parsing
+FAILED tests/test_availability_and_access.py::test_operator_upload_is_denied_before_body_parsing
+FAILED tests/test_availability_and_access.py::test_denied_request_flood_does_not_amplify_audit_rows
+FAILED tests/test_availability_and_access.py::test_audit_storage_failure_does_not_change_authorization_response
+FAILED tests/test_availability_and_access.py::test_parallel_password_work_is_bounded
+FAILED tests/test_availability_and_access.py::test_large_query_and_page_are_rejected_without_db_overflow
+7 failed, 1 warning in 1.32s

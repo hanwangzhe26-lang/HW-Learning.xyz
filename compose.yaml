@@ -1,0 +1,44 @@
+name: hw-learning
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hwlearning}
+      POSTGRES_USER: ${POSTGRES_USER:-hwapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a strong POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.api
+    env_file: .env
+    environment:
+      MEDIA_ROOT: /data/private-media
+      TRUSTED_PROXY_CIDRS: 172.30.241.0/24
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - private_media:/data/private-media
+    expose: ["8000"]
+  web:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.web
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api]
+volumes:
+  pgdata:
+  private_media:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.241.0/24
