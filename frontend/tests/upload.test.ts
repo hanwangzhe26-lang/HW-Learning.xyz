@@ -1,5 +1,5 @@
 import {describe,it,expect,vi,beforeEach,afterEach} from 'vitest'
-import {uploadAsset,uploadPart} from '../src/upload'
+import {uploadAsset,uploadPart,discardUpload} from '../src/upload'
 import {api,post} from '../src/api'
 
 vi.mock('../src/api',async()=>{
@@ -93,5 +93,16 @@ describe('resume integrity',()=>{
     await expect(uploadAsset(selected)).rejects.toThrow('视频内容与已有任务不同')
     expect(FakeXHR.instances).toHaveLength(0)
     expect(vi.mocked(api).mock.calls.every(([path])=>!path.endsWith('/complete'))).toBe(true)
+  })
+})
+
+describe('abandoned task cleanup',()=>{
+  it('deletes a remembered unfinished task and clears its browser reference',async()=>{
+    const values=new Map<string,string>();vi.stubGlobal('sessionStorage',{getItem:(key:string)=>values.get(key)||null,setItem:(key:string,value:string)=>values.set(key,value),removeItem:(key:string)=>values.delete(key)})
+    const selected=file();const key='hw-upload:'+JSON.stringify([selected.name,selected.size,selected.lastModified]);values.set(key,'unfinished-task')
+    vi.mocked(api).mockResolvedValue({ok:true})
+    await discardUpload(selected)
+    expect(api).toHaveBeenCalledWith('/admin/asset-uploads/unfinished-task',{method:'DELETE'})
+    expect(values.has(key)).toBe(false)
   })
 })

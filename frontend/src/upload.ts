@@ -77,3 +77,12 @@ export async function uploadAsset(file:File,options:UploadOptions={}){
   forget(file);inMemory.delete(file)
   return asset
 }
+
+export async function discardUpload(file:File){
+  const id=inMemory.get(file)||remembered(file)
+  if(id){
+    try{await api('/admin/asset-uploads/'+id,{method:'DELETE'})}
+    catch(error){if(!(error instanceof ApiError&&[404,410].includes(error.status)))throw error}
+  }
+  forget(file);inMemory.delete(file)
+}
