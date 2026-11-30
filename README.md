@@ -1,5 +1,7 @@
 # 弘文寰宇 HW Learning V0.1
 
+最新界面与上传修订见 [docs/UI_UPLOAD_UPDATE.md](docs/UI_UPLOAD_UPDATE.md)：管理员页面采用 8 MiB 分片，支持总大小 500 MiB；历史整文件接口的预览限制仍保留。需重建前后端镜像才能生效。
+
 这是 Vue 3 + TypeScript + FastAPI + SQLAlchemy 2 + PostgreSQL 的真实业务应用。数据库、课程、手工订单、码、权益、播放会话、学习进度及审计记录均持久化。电商只用人工模式；腾讯云适配器明确返回 NOT_CONFIGURED。
 
 **仅供本地开发及明确的临时公网测试，不是已上线的防盗版产品。** 普通浏览器收到的是可解码数据；不声称防下载、DRM 或收回已缓存内容。支持local与显式preview测试模式；production等正式模式仍拒绝本地视频。preview要求HTTPS、PREVIEW_TEST_MEDIA_ONLY=1且只允许demo订单。

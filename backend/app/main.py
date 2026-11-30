@@ -1,4 +1,4 @@
-import secrets, hmac, re, time, math, uuid, logging
+import secrets, hmac, re, time, math, uuid, logging, shutil
 from datetime import timedelta
 from typing import Annotated
 from fastapi import FastAPI, Depends, Request, Response, HTTPException, UploadFile, File, Query
@@ -15,10 +15,13 @@ from .models import *
 from .core import *
 from .schemas import *
 from .adapters import LocalPrivateVideoProvider
+from .chunk_uploads import ChunkUploads,CHUNK_BYTES,MAX_FILE_BYTES
+from pydantic import BaseModel,Field
 app=FastAPI(title='弘文寰宇 HW Learning',version='0.1.0',docs_url='/api/docs',openapi_url='/api/openapi.json')
 P='/api/v1'
 Db=Annotated[object,Depends(db_session,scope='function')]
 provider=LocalPrivateVideoProvider(MEDIA)
+chunk_uploads=ChunkUploads(MEDIA)
 DUMMY_PASSWORD_HASH=passwords.hash(secrets.token_urlsafe(32))
 
 def fail(code,message,status=400): raise HTTPException(status,{'code':code,'message':message})
@@ -55,7 +58,7 @@ async def security(request,call_next):
         cookie=request.cookies.get('hw_csrf','');header=request.headers.get('x-csrf-token','');origin=request.headers.get('origin')
         if not cookie or len(cookie)>200 or len(header)>200 or not cookie.isascii() or not header.isascii() or not hmac.compare_digest(cookie,header) or not csrf_valid(cookie) or (origin and origin!=ORIGIN):
             return await deny(403,'CSRF_REJECTED','请求校验失败，请刷新后重试','csrf.denied')
-    if request.url.path==P+'/admin/assets' and request.method=='POST':
+    if (request.url.path==P+'/admin/assets' and request.method=='POST') or (request.url.path.startswith(P+'/admin/asset-uploads') and request.method in ('POST','PUT','DELETE')):
         try:rejection=await run_in_threadpool(upload_permission,request.cookies.get('hw_session',''))
         except (OperationalError,PoolTimeoutError):return await deny(503,'SERVICE_BUSY','服务繁忙，请稍后重试')
         if rejection:return await deny(*rejection)
@@ -345,6 +348,61 @@ def upload(req:Request,u:U,db:Db,file:UploadFile=File(...)):
     try: db.flush(); audit(db,req,'asset.upload',a.id); db.commit()
     except Exception: provider.delete_asset(key); raise
     return serial(a)
+class UploadStart(BaseModel):
+    size:int=Field(gt=0,le=MAX_FILE_BYTES,strict=True)
+
+def completed_upload(db,upload_id,owner):
+    chunk_uploads.directory(upload_id)
+    asset=db.get(VideoAsset,upload_id)
+    if asset and asset.uploaded_by!=owner:fail('UPLOAD_NOT_FOUND','上传任务不存在',404)
+    return asset
+
+@app.post(P+'/admin/asset-uploads',status_code=201)
+def start_asset_upload(body:UploadStart,req:Request,u:U,db:Db):
+    permit(db,u,'asset_manager')
+    result=chunk_uploads.create(u.id,body.size)
+    audit(db,req,'asset.upload.start',result['id'])
+    return result
+
+@app.get(P+'/admin/asset-uploads/{upload_id}')
+def asset_upload_status(upload_id:str,u:U,db:Db):
+    permit(db,u,'asset_manager')
+    asset=completed_upload(db,upload_id,u.id)
+    if asset:return {'id':upload_id,'completed':True,'asset':serial(asset)}
+    return chunk_uploads.status(upload_id,u.id)
+
+@app.put(P+'/admin/asset-uploads/{upload_id}/chunks/{index}')
+async def put_asset_chunk(upload_id:str,index:int,req:Request,u:U,db:Db):
+    await run_in_threadpool(permit,db,u,'asset_manager')
+    content=await req.body()
+    return await run_in_threadpool(chunk_uploads.put,upload_id,u.id,index,content)
+
+@app.post(P+'/admin/asset-uploads/{upload_id}/complete')
+def complete_asset_upload(upload_id:str,req:Request,u:U,db:Db):
+    permit(db,u,'asset_manager')
+    with chunk_uploads.guard():
+        asset=completed_upload(db,upload_id,u.id)
+        if asset:return serial(asset)
+        directory=chunk_uploads.directory(upload_id)
+        meta=chunk_uploads.metadata(directory,u.id)
+        with chunk_uploads.source(directory,meta) as source:
+            try:key,sha,size=provider.ingest_asset(source)
+            except ValueError as error:fail('INVALID_ASSET',str(error),422)
+        asset=VideoAsset(id=upload_id,private_object_key=key,sha256=sha,size_bytes=size,mime='video/mp4',uploaded_by=u.id)
+        db.add(asset)
+        try:db.flush();audit(db,req,'asset.upload',asset.id);db.commit()
+        except Exception:provider.delete_asset(key);raise
+        try:shutil.rmtree(directory)
+        except OSError:logging.getLogger('hw.upload').warning('staging_cleanup_pending upload=%s',upload_id)
+        return serial(asset)
+
+@app.delete(P+'/admin/asset-uploads/{upload_id}')
+def cancel_asset_upload(upload_id:str,req:Request,u:U,db:Db):
+    permit(db,u,'asset_manager')
+    if completed_upload(db,upload_id,u.id):fail('UPLOAD_COMPLETED','视频已入库，请在资产库管理',409)
+    chunk_uploads.cancel(upload_id,u.id);audit(db,req,'asset.upload.cancel',upload_id)
+    return {'ok':True}
+
 @app.get(P+'/admin/assets/{aid}/source')
 def export_asset(aid:str,req:Request,u:U,db:Db):
     permit(db,u,'asset_manager'); a=get(db,VideoAsset,aid)

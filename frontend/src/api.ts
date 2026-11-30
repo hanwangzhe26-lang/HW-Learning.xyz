@@ -2,14 +2,24 @@ let csrf=''
 let csrfPending:Promise<string>|null=null
 export class ApiError extends Error { constructor(public status:number,public code:string,message:string,public requestId:string){super(message)} }
 async function request(url:string,options:RequestInit){
-  let r:Response
-  try{r=await fetch(url,{...options,credentials:'same-origin'})}catch{throw new Error('网络连接失败，请检查网络后重试')}
-  let data:any
-  try{data=await r.json()}catch{throw new ApiError(r.status,'INVALID_RESPONSE','服务暂不可用，请稍后重试','')}
-  if(!r.ok)throw new ApiError(r.status,data.code||'REQUEST_FAILED',data.message||'请求失败，请重试',data.request_id||'')
-  return data
+  const controller=new AbortController()
+  const cancelled=()=>controller.abort()
+  const external=options.signal
+  external?.addEventListener('abort',cancelled,{once:true})
+  if(external?.aborted)controller.abort()
+  let timedOut=false
+  const timer=setTimeout(()=>{timedOut=true;controller.abort()},30000)
+  try{
+    let r:Response
+    try{r=await fetch(url,{...options,credentials:'same-origin',signal:controller.signal})}
+    catch{throw new Error(timedOut?'请求超时，尚未确认操作结果，请刷新列表核对后再重试':external?.aborted?'请求已取消':'网络连接失败，请检查网络后重试')}
+    let data:any
+    try{data=await r.json()}catch{throw new ApiError(r.status,'INVALID_RESPONSE',timedOut?'响应超时，请刷新列表确认操作结果':'服务暂不可用，请稍后重试','')}
+    if(!r.ok)throw new ApiError(r.status,data.code||'REQUEST_FAILED',data.message||'请求失败，请重试',data.request_id||'')
+    return data
+  }finally{clearTimeout(timer);external?.removeEventListener('abort',cancelled)}
 }
-async function csrfToken(){
+export async function csrfToken(){
   if(csrf)return csrf
   if(!csrfPending)csrfPending=request('/api/v1/auth/csrf',{}).then(d=>{
     if(typeof d.csrf_token!=='string'||!d.csrf_token)throw new Error('请求校验初始化失败，请刷新重试')

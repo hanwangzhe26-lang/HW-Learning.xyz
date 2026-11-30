@@ -79,7 +79,8 @@ class RequestProtection:
         if scope['type']!='http':return await self.app(scope,receive,send)
         state=scope.setdefault('state',{});state.setdefault('request_id',str(uuid.uuid4()))
         ip=client_address(scope);state['client_ip']=ip;path=scope.get('path','');method=scope.get('method','GET')
-        category='media' if path.startswith('/api/v1/media/') else 'upload' if path=='/api/v1/admin/assets' and method=='POST' else 'request'
+        chunk_upload=path.startswith('/api/v1/admin/asset-uploads') and method in ('POST','PUT','DELETE')
+        category='media' if path.startswith('/api/v1/media/') else 'upload' if (path=='/api/v1/admin/assets' and method=='POST') or chunk_upload else 'request'
         # Stream caps are per authenticated session token, not per campus/NAT IP.
         cookie=dict(scope.get('headers',[])).get(b'cookie',b'')
         token=''
@@ -93,7 +94,7 @@ class RequestProtection:
         async def rejected(status,code,message):
             await JSONResponse({'code':code,'message':message,'request_id':state['request_id']},status,headers={'Retry-After':'2','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})(scope,receive,send)
         if outcome:return await rejected(outcome,'RATE_LIMITED' if outcome==429 else 'SERVICE_BUSY','请求较多，请稍后重试；已有课程权益不受影响')
-        maximum=MAX_UPLOAD_BYTES+1024*1024 if category=='upload' else MAX_JSON_BYTES
+        maximum=(8*1024*1024 if method=='PUT' else MAX_JSON_BYTES) if chunk_upload else MAX_UPLOAD_BYTES+1024*1024 if category=='upload' else MAX_JSON_BYTES
         length=dict(scope.get('headers',[])).get(b'content-length')
         try:
             if length is not None:
