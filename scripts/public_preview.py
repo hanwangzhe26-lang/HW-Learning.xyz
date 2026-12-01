@@ -3,8 +3,7 @@ Local secrets are kept in ignored .env.preview.json; all data uses separate name
 """
 import argparse,getpass,json,os,re,secrets,shutil,subprocess,sys,time,threading,queue
 from pathlib import Path
-from urllib.request import urlopen,build_opener,ProxyHandler
-from http.client import HTTPException
+from urllib.request import urlopen
 from urllib.error import URLError,HTTPError
 root=Path(__file__).resolve().parents[1]
 config_path=root/'.env.preview.json'
@@ -28,7 +27,7 @@ def prepare_config(config,username=None,password=None):
     result=dict(config)
     if not result:
         if not username or not re.fullmatch(r'[A-Za-z0-9_@.\-]{3,160}',username):raise ValueError('用户名需3—160位英文、数字或_@.-')
-        if not password or len(password)<12 or len(password)>128:raise ValueError('密码需12—128位，不能使用正式平台密码')
+        if not password or len(password)<6 or len(password)>128:raise ValueError('密码需6—128位，不能使用正式平台密码')
         result={'PREVIEW_DB_PASSWORD':secrets.token_hex(24),'PREVIEW_CODE_HMAC_KEY':secrets.token_hex(32),'PREVIEW_ADMIN_USERNAME':username,'PREVIEW_ADMIN_PASSWORD':password}
     required=('PREVIEW_DB_PASSWORD','PREVIEW_CODE_HMAC_KEY','PREVIEW_ADMIN_USERNAME','PREVIEW_ADMIN_PASSWORD')
     if any(not result.get(k) for k in required):raise ValueError('Incomplete preview configuration; preserve the original file with its database volumes')
@@ -60,32 +59,22 @@ def main():
         run(['--profile','tunnel','down']);print('预览已停止，测试数据库与视频卷保留。');return
     if not config:
         print('仅为公网演示设置独立管理员。请勿使用正式账号、客户信息或商业原片。')
-        username=input('测试管理员用户名：').strip();password=getpass.getpass('测试管理员密码（至少12位，输入不显示）：')
+        username=input('测试管理员用户名：').strip();password=getpass.getpass('测试管理员密码（至少6位，输入不显示）：')
         if password!=getpass.getpass('再次输入密码：'):raise RuntimeError('两次密码不一致')
         config=prepare_config({},username,password)
     else:config=prepare_config(config)
     write_config(config_path,config)
-    local_opener=build_opener(ProxyHandler({}))
     tunnel=None;started=False
     try:
         started=True;run(['up','--build','-d','db','api','web'])
         local_ready=False;ready_deadline=time.monotonic()+180
         while time.monotonic()<ready_deadline:
             try:
-                with local_opener.open('http://127.0.0.1:8088/api/v1/health',timeout=3) as response:health=json.load(response)
+                with urlopen('http://127.0.0.1:8088/api/v1/health',timeout=3) as response:health=json.load(response)
                 if health.get('environment')=='preview' and health.get('database')=='postgresql':local_ready=True;break
-            except (URLError,HTTPError,OSError,HTTPException,ValueError):pass
+            except (URLError,HTTPError,TimeoutError,ValueError):pass
             time.sleep(1)
-        if not local_ready:
-            print('本机健康检查超时；以下为清理前的服务日志（已隐藏配置密钥）：',flush=True)
-            for arguments in (['ps','--all'],['logs','--no-color','--tail','80','api','web','db']):
-                diagnostic=subprocess.run(compose+arguments,cwd=root,env=child_env(),capture_output=True,text=True,errors='replace',timeout=20)
-                detail=diagnostic.stdout+'\n'+diagnostic.stderr
-                for name in ('PREVIEW_DB_PASSWORD','PREVIEW_CODE_HMAC_KEY','PREVIEW_ADMIN_PASSWORD'):
-                    value=config.get(name)
-                    if value:detail=detail.replace(value,'[REDACTED]')
-                print(detail,flush=True)
-            raise RuntimeError('本机服务未就绪，未启动公网隧道；请检查上方服务日志')
+        if not local_ready:raise RuntimeError('本机服务未就绪，未启动公网隧道；请检查Docker服务日志')
         tunnel=subprocess.Popen(compose+['--profile','tunnel','up','--no-deps','tunnel'],cwd=root,env=child_env(),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace')
         output=queue.Queue(maxsize=100)
         def relay():
@@ -109,7 +98,7 @@ def main():
             try:
                 with urlopen(url+'/api/v1/health',timeout=5) as response:health=json.load(response)
                 if health.get('environment')=='preview' and health.get('database')=='postgresql':verified=True;break
-            except (URLError,HTTPError,OSError,HTTPException,ValueError):pass
+            except (URLError,HTTPError,TimeoutError,ValueError):pass
             time.sleep(1)
         if not verified:raise RuntimeError('公网健康检查未通过，不把生成地址当作发布成功。')
         print('\n临时公网预览已通过健康检查：'+url,flush=True)

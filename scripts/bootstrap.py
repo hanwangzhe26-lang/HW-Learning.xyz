@@ -7,7 +7,7 @@ from app.models import *
 if ENV not in ('local','preview','lan'):raise SystemExit('Demo seed requires local or explicit test preview mode')
 username=os.environ.get('HW_ADMIN_USERNAME','').lower()
 password=os.environ.get('HW_ADMIN_PASSWORD','')
-if not username or len(password)<12:raise SystemExit('Set HW_ADMIN_USERNAME and HW_ADMIN_PASSWORD (>=12 chars); never use fixed defaults')
+if not username or not 6<=len(password)<=128:raise SystemExit('Set HW_ADMIN_USERNAME and HW_ADMIN_PASSWORD (6-128 chars); never use fixed defaults')
 with SessionLocal.begin() as db:
     u=db.scalar(select(User).where(User.username==username))
     if not u:

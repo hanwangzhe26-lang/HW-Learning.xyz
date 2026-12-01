@@ -115,7 +115,7 @@ async def test_real_lan_bootstrap_initializes_admin_then_allows_login(monkeypatc
     from app import main
     root=Path(__file__).resolve().parents[2]
     origin='http://192.168.1.20:8089'
-    credentials={'username':'lan_boot_'+secrets.token_hex(6),'password':secrets.token_urlsafe(18)}
+    credentials={'username':'lan_boot_'+secrets.token_hex(6),'password':secrets.token_hex(3)}
     env={**os.environ,'PYTHONPATH':str(root/'backend'),'APP_ENV':'lan',
          'APP_ORIGIN':origin,'PREVIEW_TEST_MEDIA_ONLY':'1',
          'HW_ADMIN_USERNAME':credentials['username'],
