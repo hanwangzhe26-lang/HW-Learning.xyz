@@ -13,7 +13,7 @@ python3 scripts/ngrok_preview.py --domain capably-speckled-crowbar.ngrok-free.de
 
 首次运行需要拉取 ngrok 官方镜像。脚本提示时，在本机输入 ngrok 后台 Your Authtoken 的内容；输入不回显，不要把 Token 发送到聊天。API Key 不能代替 Authtoken。
 
-Token 仅作为 Docker 子进程环境传给代理容器，不写入项目文件或命令参数。Docker 管理员仍可通过容器环境查看它；停止预览会删除代理容器。脚本会关闭本地 ngrok 检查 API，并关闭请求内容检查；生成的 `.env.ngrok-agent.json` 仅含非敏感配置。
+Token 仅作为 Docker 子进程环境传给代理容器，不写入项目文件或命令参数。Docker 管理员仍可通过容器环境查看它；停止预览会删除代理容器。脚本会显式清空 ngrok 容器内的 HTTP/HTTPS/ALL 代理变量及 http_proxy_env，覆盖 Docker CLI 自动注入，避免免费账号触发 ERR_NGROK_9009；不修改 WSL、Docker CLI 或 Docker 引擎的代理配置。代理容器需要能够直接连接 ngrok。脚本会关闭本地 ngrok 检查 API，并关闭请求内容检查；生成的 `.env.ngrok-agent.json` 仅含非敏感配置。
 
 脚本切换 API 为显式 `preview` 模式，配置精确 HTTPS 来源，保留登录、课程权限和 CSRF 校验。先验证本地服务，再启动隧道，然后验证公网健康接口、首页和一个实际 JavaScript 入口资源。任一步失败都不宣称发布成功；新隧道失败后删除，本地应用容器保留用于诊断，数据卷不会删除。
 

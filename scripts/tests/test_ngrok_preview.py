@@ -127,6 +127,9 @@ class NgrokPreviewTests(unittest.TestCase):
             self.assertNotIn(token, run)
             self.assertEqual(env['NGROK_AUTHTOKEN'], token)
             self.assertIn('--inspect=false', run)
+            # Explicit Docker -e values override CLI proxy auto-injection.
+            for key in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy','http_proxy_env','HTTP_PROXY_ENV'):
+                self.assertIn(key+'=',run)
 
     def test_token_is_local_and_success_is_printed_after_verification(self):
         self.exercise_main(True)

@@ -190,6 +190,10 @@ def main():
         created = True
         docker(['run', '-d', '--name', NAME, '--label', LABEL + '=ngrok',
                 '--network', 'host', '--env', 'NGROK_AUTHTOKEN',
+                '--env', 'HTTP_PROXY=', '--env', 'HTTPS_PROXY=',
+                '--env', 'ALL_PROXY=', '--env', 'http_proxy=',
+                '--env', 'https_proxy=', '--env', 'all_proxy=',
+                '--env', 'http_proxy_env=', '--env', 'HTTP_PROXY_ENV=',
                 '--mount', f'type=bind,src={agent_config},dst=/etc/hw-ngrok.json,readonly',
                 '--env', 'NO_PROXY=localhost,127.0.0.1,::1',
                 '--env', 'no_proxy=localhost,127.0.0.1,::1',
