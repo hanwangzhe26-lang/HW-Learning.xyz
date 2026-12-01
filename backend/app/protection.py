@@ -10,7 +10,7 @@ from starlette.responses import JSONResponse
 def number(name,default,minimum=1):return max(minimum,int(os.environ.get(name,default)))
 MAX_JSON_BYTES=number('MAX_JSON_BYTES',65536)
 MAX_UPLOAD_BYTES=number('MAX_UPLOAD_BYTES',500*1024*1024)
-if os.environ.get('APP_ENV')=='preview':MAX_UPLOAD_BYTES=min(MAX_UPLOAD_BYTES,50*1024*1024)
+if os.environ.get('APP_ENV') in ('preview','lan'):MAX_UPLOAD_BYTES=min(MAX_UPLOAD_BYTES,50*1024*1024)
 MAX_BODY_SECONDS=number('MAX_BODY_SECONDS',20)
 MAX_UPLOAD_BODY_SECONDS=number('MAX_UPLOAD_BODY_SECONDS',180)
 TRUSTED_PROXY_CIDRS=tuple(ipaddress.ip_network(x.strip()) for x in os.environ.get('TRUSTED_PROXY_CIDRS','127.0.0.0/8,::1/128').split(',') if x.strip())

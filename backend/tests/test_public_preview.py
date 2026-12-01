@@ -36,13 +36,15 @@ def test_tunnel_output_does_not_treat_documentation_or_malicious_url_as_success(
     assert module.public_url('https://small-test-site.trycloudflare.com.attacker.invalid') is None
 
 @pytest.mark.asyncio
-async def test_preview_disallows_manual_orders_and_keeps_demo_flow(monkeypatch):
+@pytest.mark.parametrize('mode',['preview','lan'])
+async def test_preview_disallows_manual_orders_and_keeps_demo_flow(monkeypatch,mode):
     from app import main
     from tests.test_workflow import account,course_setup,unique
     admin,*_=await account('superadmin');course,lesson,asset,shop=await course_setup(admin)
     body={'shop_id':shop['id'],'external_order_id':'PREVIEW-'+unique(),'source':'manual','items':[{'external_line_id':'1','sku':'SKU1','amount':100}]}
     with monkeypatch.context() as m:
-        m.setattr(main,'ENV','preview')
+        m.setattr(main,'ENV',mode)
+        if mode=='lan':m.setattr(main,'ORIGIN','http://192.168.1.20:8089')
         rejected=await admin.call('POST','/admin/orders',body)
         assert rejected.status_code==422 and rejected.json()['code']=='PREVIEW_ONLY'
         body['source']='demo';created=await admin.call('POST','/admin/orders',body)
@@ -65,3 +67,44 @@ async def test_https_preview_login_uses_secure_session_cookies(monkeypatch):
             assert 'secure' in session and 'httponly' in session and 'samesite=strict' in session
             assert (await client.get('/api/v1/auth/me')).status_code==200
             assert (await client.get('/api/v1/health')).json()['environment']=='preview'
+
+@pytest.mark.parametrize('origin',[
+    'http://192.168.1.20:8089','http://10.0.0.20:8089',
+    'http://172.16.2.20:8089','http://172.31.2.20:8089',
+])
+def test_lan_mode_is_explicit_and_uses_only_rfc1918_addresses(origin):
+    assert runtime_configuration({'APP_ENV':'lan','APP_ORIGIN':origin,'PREVIEW_TEST_MEDIA_ONLY':'1'})==('lan',origin)
+    with pytest.raises(RuntimeError):runtime_configuration({'APP_ENV':'lan','APP_ORIGIN':origin})
+
+@pytest.mark.parametrize('origin',[
+    'http://8.8.8.8:8089','http://127.0.0.1:8089','http://localhost:8089',
+    'http://169.254.1.20:8089','http://100.64.1.20:8089','http://172.32.1.20:8089',
+    'http://192.168.1.20','http://192.168.1.20:80','https://192.168.1.20:8089',
+    'http://user:pass@192.168.1.20:8089','http://192.168.1.20:8089/path',
+    'http://192.168.1.20:8089?query','http://192.168.1.20:8089#fragment',
+])
+def test_lan_mode_does_not_open_public_or_ambiguous_origins(origin):
+    with pytest.raises(RuntimeError):runtime_configuration({'APP_ENV':'lan','APP_ORIGIN':origin,'PREVIEW_TEST_MEDIA_ONLY':'1'})
+
+@pytest.mark.asyncio
+async def test_lan_login_keeps_http_only_cookie_and_rejects_other_origins(monkeypatch):
+    import secrets,httpx
+    from app import main
+    origin='http://192.168.1.20:8089'
+    with monkeypatch.context() as m:
+        m.setattr(main,'ENV','lan');m.setattr(main,'ORIGIN',origin)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app),base_url=origin) as client:
+            token=(await client.get('/api/v1/auth/csrf')).json()['csrf_token']
+            headers={'x-csrf-token':token,'origin':origin}
+            credentials={'username':'lan_'+secrets.token_hex(6),'password':secrets.token_urlsafe(18)}
+            assert (await client.post('/api/v1/auth/register',json=credentials,headers=headers)).status_code==201
+            login=await client.post('/api/v1/auth/login',json=credentials,headers=headers)
+            assert login.status_code==200
+            cookie=login.headers['set-cookie'].lower()
+            assert 'httponly' in cookie and 'samesite=strict' in cookie and 'secure' not in cookie
+            assert (await client.get('/api/v1/auth/me')).status_code==200
+            assert (await client.get('/api/v1/health',headers={'host':'old-tunnel.trycloudflare.com'})).status_code==403
+            denied=await client.post('/api/v1/auth/logout',headers={**headers,'origin':'http://192.168.1.21:8089'})
+            assert denied.status_code==403 and denied.json()['code']=='CSRF_REJECTED'
+            assert (await client.get('/api/v1/auth/me')).status_code==200
+            assert (await client.post('/api/v1/auth/logout',headers=headers)).status_code==200

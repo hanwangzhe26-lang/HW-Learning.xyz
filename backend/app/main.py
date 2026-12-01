@@ -1,5 +1,6 @@
 import secrets, hmac, re, time, math, uuid, logging, shutil
 from datetime import timedelta
+from urllib.parse import urlsplit
 from typing import Annotated
 from fastapi import FastAPI, Depends, Request, Response, HTTPException, UploadFile, File, Query
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -54,6 +55,8 @@ async def security(request,call_next):
     async def deny(status,code,message,action='request.denied'):
         await log_denial(request,action,status)
         return JSONResponse({'code':code,'message':message,'request_id':request.state.request_id},status,headers={**common,**({'Retry-After':'2'} if status==503 else {})})
+    if ENV=='lan' and request.url.hostname not in (urlsplit(ORIGIN).hostname,'127.0.0.1','localhost'):
+        return await deny(403,'LAN_HOST_REJECTED','请通过当前局域网地址访问','host.denied')
     if request.method not in ('GET','HEAD','OPTIONS'):
         cookie=request.cookies.get('hw_csrf','');header=request.headers.get('x-csrf-token','');origin=request.headers.get('origin')
         if not cookie or len(cookie)>200 or len(header)>200 or not cookie.isascii() or not header.isascii() or not hmac.compare_digest(cookie,header) or not csrf_valid(cookie) or (origin and origin!=ORIGIN):
@@ -470,7 +473,7 @@ def orders(u:U,db:Db,p:int=Query(1,ge=1,le=10000),q:str=Query('',max_length=160)
 @app.post(P+'/admin/orders',status_code=201)
 def create_order(body:OrderIn,req:Request,u:U,db:Db):
     permit(db,u,'operator')
-    if ENV=='preview' and body.source!='demo':fail('PREVIEW_ONLY','公网测试版只接受 demo 演示订单',422)
+    if ENV in ('preview','lan') and body.source!='demo':fail('PREVIEW_ONLY','测试版只接受 demo 演示订单',422)
     shop=get(db,Shop,body.shop_id)
     if shop.status!='active': fail('SHOP_DISABLED','店铺不可用',409)
     o=Order(shop_id=shop.id,external_order_id=body.external_order_id,source=body.source,amount=sum(i.amount for i in body.items)); db.add(o); db.flush()
