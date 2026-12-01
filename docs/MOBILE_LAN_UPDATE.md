@@ -44,3 +44,7 @@ python3 scripts/lan_preview.py --stop
 ## 验证范围
 
 已覆盖真实路由懒加载等待、失败和恢复，LAN 来源校验、HTTP 登录及 cookie 标志、跨来源写请求拒绝，以及启动器配置保留和 Windows 检查失败分支。Windows UAC、portproxy、防火墙和手机真实网络必须在用户 WSL/Windows 上验证；开发执行环境没有 Windows，不能替代该步骤。
+
+## LAN 启动初始化修订
+
+容器在启动 API 前执行 `scripts/bootstrap.py`。该入口现在显式允许已通过运行模式校验的 `lan` 测试模式；保留原管理员及密码，不重新分配权限。回归测试会以 LAN 环境实际执行初始化子进程，再验证该管理员登录，避免只测试 API 导入而遗漏容器前置步骤。

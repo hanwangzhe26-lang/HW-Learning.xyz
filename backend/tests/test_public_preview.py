@@ -108,3 +108,28 @@ async def test_lan_login_keeps_http_only_cookie_and_rejects_other_origins(monkey
             assert denied.status_code==403 and denied.json()['code']=='CSRF_REJECTED'
             assert (await client.get('/api/v1/auth/me')).status_code==200
             assert (await client.post('/api/v1/auth/logout',headers=headers)).status_code==200
+
+@pytest.mark.asyncio
+async def test_real_lan_bootstrap_initializes_admin_then_allows_login(monkeypatch):
+    import os,secrets,subprocess,httpx
+    from app import main
+    root=Path(__file__).resolve().parents[2]
+    origin='http://192.168.1.20:8089'
+    credentials={'username':'lan_boot_'+secrets.token_hex(6),'password':secrets.token_urlsafe(18)}
+    env={**os.environ,'PYTHONPATH':str(root/'backend'),'APP_ENV':'lan',
+         'APP_ORIGIN':origin,'PREVIEW_TEST_MEDIA_ONLY':'1',
+         'HW_ADMIN_USERNAME':credentials['username'],
+         'HW_ADMIN_PASSWORD':credentials['password'],'HW_SEED_DEMO':'0'}
+    # Execute the same script called by container_start.py; importing app.main alone
+    # does not exercise this startup gate.
+    result=subprocess.run([sys.executable,str(root/'scripts/bootstrap.py')],
+                          cwd=root/'backend',env=env,capture_output=True,text=True,timeout=30)
+    assert result.returncode==0,result.stdout+result.stderr
+    assert credentials['password'] not in result.stdout+result.stderr
+    with monkeypatch.context() as m:
+        m.setattr(main,'ENV','lan');m.setattr(main,'ORIGIN',origin)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app),base_url=origin) as client:
+            token=(await client.get('/api/v1/auth/csrf')).json()['csrf_token']
+            login=await client.post('/api/v1/auth/login',json=credentials,
+                                    headers={'x-csrf-token':token,'origin':origin})
+            assert login.status_code==200 and 'superadmin' in login.json()['roles']

@@ -4,7 +4,7 @@ from pathlib import Path
 from sqlalchemy import select
 from app.core import SessionLocal,passwords,MEDIA,ENV
 from app.models import *
-if ENV not in ('local','preview'):raise SystemExit('Demo seed requires local or explicit preview mode')
+if ENV not in ('local','preview','lan'):raise SystemExit('Demo seed requires local or explicit test preview mode')
 username=os.environ.get('HW_ADMIN_USERNAME','').lower()
 password=os.environ.get('HW_ADMIN_PASSWORD','')
 if not username or len(password)<12:raise SystemExit('Set HW_ADMIN_USERNAME and HW_ADMIN_PASSWORD (>=12 chars); never use fixed defaults')
