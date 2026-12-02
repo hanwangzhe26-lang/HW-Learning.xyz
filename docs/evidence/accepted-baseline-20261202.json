@@ -1,0 +1,725 @@
+{
+  "repository": "hanwangzhe26-lang/HW-Learning.xyz",
+  "accepted_commit": "0aaa4e640377f66c8d883a120c35a29f754299ff",
+  "accepted_tree": "936f7b8baa91260f99020cf90a5140bceef4ca7f",
+  "baseline_branch": "baseline/accepted-2026-12-02",
+  "acceptance": "User reported basic functional acceptance complete; not production or DRM acceptance.",
+  "video_resources": "Pending; any existing preview media must still be preserved.",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "git_blob_sha1": "7861c56bac95eddc87145a42165f8aba5109110b",
+      "mode": "100644"
+    },
+    {
+      "path": ".env.example",
+      "git_blob_sha1": "b4a6ba47ad00a27480f4b65eeb923a8d54e7a750",
+      "mode": "100644"
+    },
+    {
+      "path": ".gitignore",
+      "git_blob_sha1": "da850cbc2c8447a540379d7b4b0466bf7d331a5f",
+      "mode": "100644"
+    },
+    {
+      "path": "DESIGN.md",
+      "git_blob_sha1": "38916a166f6684eb9a72ee5faadcf66ae2e133be",
+      "mode": "100644"
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha1": "5d238ff8b6ebec87d1f1fe1fbe2d15155e9f9c56",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/alembic.ini",
+      "git_blob_sha1": "400d2827c70fdc0a35b5f13e2a0825668d996ef4",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/app/adapters.py",
+      "git_blob_sha1": "8b4426ef8c4ce0a25c21f42a75c44f57f9354ad0",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/app/chunk_uploads.py",
+      "git_blob_sha1": "a05bffd6c2dc0c4448d6b5d83f19ec6a1b630b79",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/app/core.py",
+      "git_blob_sha1": "6596eb42122457b593e000df08ff869a7a40b558",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/app/environment.py",
+      "git_blob_sha1": "cafe2d22a0cfc9afff191595abeee29e55b1a251",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/app/main.py",
+      "git_blob_sha1": "f35d634ea8d81c07512cd48724a65ccb8fbcf9b7",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/app/models.py",
+      "git_blob_sha1": "feaa749262791b4c4579b1b5e86534ab3ca3faf4",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/app/protection.py",
+      "git_blob_sha1": "6c82757b2653937a6826955b754e274ee5f9849e",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/app/schemas.py",
+      "git_blob_sha1": "007ebfddbcf41fbe7d1cffec14e8b7c0eabaadb5",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/migrations/env.py",
+      "git_blob_sha1": "51de27d54f45dd5dd6d2db48fcb4680aefd5ff10",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/migrations/schema.sql",
+      "git_blob_sha1": "1a2c5ed567b4801215e351abba5f893876e2c50e",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/migrations/versions/0001_initial.py",
+      "git_blob_sha1": "4f0f92942b18591336bd49a59ee9d0edef28a7c1",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/migrations/versions/0002_password_mode.py",
+      "git_blob_sha1": "25db3ffd00f40bcfb677552514954fa5b23e38a7",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/pytest.ini",
+      "git_blob_sha1": "c8c9c7579d18350246939523ed2ce6c1e369a28e",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/requirements.in",
+      "git_blob_sha1": "7e22a1cbabf6b126b7c44158fb4d785e1db48e3a",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/requirements.lock",
+      "git_blob_sha1": "7fbe25f3527b2c66370ba8f64ea35751d1f13501",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/__init__.py",
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "git_blob_sha1": "bb00f20546067432ce2a4a47ca8e447b2a0cfe33",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/test_acceptance_completion.py",
+      "git_blob_sha1": "ac94ad18b642e8092340086b4f32516e888e9e6c",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/test_availability_and_access.py",
+      "git_blob_sha1": "a8bf6ade3c5916fb5fd912cadcac5d5af04874cb",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/test_chunk_uploads.py",
+      "git_blob_sha1": "554a41cec79e06b8ad68eab04129b2ee45e0f1bc",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/test_lan_launcher.py",
+      "git_blob_sha1": "a0425dbcde711857b06f76bf0559791004bc33b1",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/test_password_policy.py",
+      "git_blob_sha1": "529ce3f5bfcfbaf28100b1ae0f8894775a77da7a",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/test_public_preview.py",
+      "git_blob_sha1": "1a546bc590bb2bf5c9559e3fa7f112f423ef496e",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/test_security_regressions.py",
+      "git_blob_sha1": "70f087699e3029a5f99d95de73c762b8941d39df",
+      "mode": "100644"
+    },
+    {
+      "path": "backend/tests/test_workflow.py",
+      "git_blob_sha1": "59fe9825f285250863ba78322f0ec097c57eb07d",
+      "mode": "100644"
+    },
+    {
+      "path": "compose.preview.yaml",
+      "git_blob_sha1": "0a73fab926dd8542ce211f6a6d06307a63190451",
+      "mode": "100644"
+    },
+    {
+      "path": "compose.yaml",
+      "git_blob_sha1": "8a15af2da9ace602d96a328dc9e63b6ad748c2cd",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/API.md",
+      "git_blob_sha1": "bd88b51e819b9d4827934866cb1f05915dcc272a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "git_blob_sha1": "0f3a7f34eae1c15e1118110ce7a6a6640e7a7cd4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/FINAL_ACCEPTANCE.md",
+      "git_blob_sha1": "b859934f3dd1e7c76067d78085129c93043306db",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/INTEGRATION.md",
+      "git_blob_sha1": "097bc1277b6bf5dcc1413b8ddafefe7c53f31ca4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/MOBILE_AVAILABILITY_REVIEW.md",
+      "git_blob_sha1": "608b7f7e27d820026b6c3e6713c9c4044ba8ad01",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/MOBILE_LAN_UPDATE.md",
+      "git_blob_sha1": "12f7c047263229b20c7555fd61efc1e495af1028",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/NGROK_PREVIEW.md",
+      "git_blob_sha1": "ee120e9c899bdd73c7639df449153c72672c7d23",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PERSONAL_PREVIEW.md",
+      "git_blob_sha1": "66b33874f611f0109159e4c31346bdbf32c5bda9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/REGRESSION_2026-12-02.md",
+      "git_blob_sha1": "fb8a6ecc6085d6eda5cfe5e7a4a891b5bce7ba2e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/SECURITY.md",
+      "git_blob_sha1": "662a2d4f7839463bb1bf3f0d8159c1985b0884f6",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/SECURITY_REVIEW.md",
+      "git_blob_sha1": "707d677ac3d8261d5be66cf04c3645db68f5be20",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/TEST_RESULTS.md",
+      "git_blob_sha1": "5957f205f8ef11de1b6b6a2deb86e3743d9681d7",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/UI_UPLOAD_UPDATE.md",
+      "git_blob_sha1": "9650d910a309fed28bb25caa310827c63c9ee60a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/UNFINISHED.md",
+      "git_blob_sha1": "ead616cf581e9ad1cabf23950906e2807656eafd",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/USER_VERIFICATION.md",
+      "git_blob_sha1": "1cede54f8ac7b40686000ba7e345c3af45a17e17",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/availability-before.log",
+      "git_blob_sha1": "7ac5291b524604dc1976ff2774278d583adbebba",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/backend-test.log",
+      "git_blob_sha1": "5018ea768e1f0cc571c2f834a561c89b77de9c52",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/final-backend.log",
+      "git_blob_sha1": "81b1619c8e934208f5894de4ec220ab7e91fa954",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/final-browser-results.json",
+      "git_blob_sha1": "5cdbb2f128a011f735590ef05f60f2f84909ed60",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/final-build.log",
+      "git_blob_sha1": "6bd7ebc30070d9b15d676b182a85dc30ed912d5c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/final-collect.log",
+      "git_blob_sha1": "882e77187aaa185769956b1bbd9513a41f9c0515",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/final-frontend.log",
+      "git_blob_sha1": "969a0124df2523026b2a81abd84abe4c8ec2a1f8",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/final-proxy.log",
+      "git_blob_sha1": "e0dba9142642b5512ac4688e4a9dc971d8a1ef4e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/frontend-api-before.log",
+      "git_blob_sha1": "c1194916bfdf1ebadc5a1704b2241f7a350a6f05",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/frontend-build.log",
+      "git_blob_sha1": "ab696bedc6771dbdcbf75ba69dbc91367f44d8ba",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/frontend-store-before.log",
+      "git_blob_sha1": "a9372fa893915fc927eb52c43beffbb35fc3f93a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/frontend-test.log",
+      "git_blob_sha1": "665889fc8c106e7ae82efd8fbd2f2797e5124b5a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/http-smoke.log",
+      "git_blob_sha1": "ed4ee936267b2ccad4f946159bc52bf69dee76ae",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/mobile-availability-after.log",
+      "git_blob_sha1": "16347cd5ba15a8aa40a7b076cbf393b89693619e",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/mobile-browser-results.json",
+      "git_blob_sha1": "6d8f02c465de0b32fc7ef48379aed555bd439dd4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/mobile-build.log",
+      "git_blob_sha1": "5ad82de7e6a399091e9204594df41180a06afd78",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/mobile-collect.log",
+      "git_blob_sha1": "ec434e01f5b8a8a542c1c7f78fcdbe796ed7dc87",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/mobile-frontend-tests.log",
+      "git_blob_sha1": "11d4fba4d155406b03484d9e983add1f9505b31c",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/mobile-http.log",
+      "git_blob_sha1": "61957033762b5c3d698e6bd65a379ea5dfee8414",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/public-preview-backend.log",
+      "git_blob_sha1": "e1b0a09c0a83ec9416fb640b7588b1e564013d9d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/public-preview-build.log",
+      "git_blob_sha1": "1d298d4642229801b7eba3d98b44437398435d81",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/public-preview-collect.log",
+      "git_blob_sha1": "ced0a9043aa993eaf9c0b08f317d6f88b2a158f4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/public-preview-frontend.log",
+      "git_blob_sha1": "dcc3d94b83fdf5d24bcaae01209b5ec630d5fe5f",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/public-preview-launch.log",
+      "git_blob_sha1": "6e05afbc50573ec0ff07d50f53a3517481be275a",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/public-preview-network.txt",
+      "git_blob_sha1": "1a7c0af97ba51db46cf73676f86904ab435e8038",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/public-preview-nginx.log",
+      "git_blob_sha1": "ac56b8a8fcc2af814ac4cb29217d2e0ade19fec5",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/pytest-collect.log",
+      "git_blob_sha1": "449bea6ebcd3f37ab3b22cab6a6cdb2afb331082",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-backend-collection.log",
+      "git_blob_sha1": "0928b6db8ecad8c1cd8007d56aca2a3216e3aab9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-backend.log",
+      "git_blob_sha1": "16dc38c03427a818acf8e7ff0ed16b92a396a344",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-bootstrap.log",
+      "git_blob_sha1": "637f64aa58083f3a6001d4fea57529c003bb06ae",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-build.log",
+      "git_blob_sha1": "d804553c9c515300e68fb22ba198259bec9961d3",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-frontend.log",
+      "git_blob_sha1": "03a181023abbd260dba5b73b6d0bd0cf1c766663",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-http.log",
+      "git_blob_sha1": "a85fc900a86a8bfd526f511043e89fa9d8cac1d9",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-migrate.log",
+      "git_blob_sha1": "2e7ad126093eb92006a938415ebee80426f673c4",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-restart.log",
+      "git_blob_sha1": "e394f8c757f6bf6f819c3185cc46611a36b45179",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-source-manifest.json",
+      "git_blob_sha1": "b04cb2011917d89f7e89404130787a7d2b2e94ba",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/regression-20261202-summary.json",
+      "git_blob_sha1": "6f842720fb2f4e8920a08ecc97e8fbc8fbf34d48",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/security-before.log",
+      "git_blob_sha1": "f2abac6f9194f42119e3cd4e82af969e6e1d8b92",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/openapi.json",
+      "git_blob_sha1": "dc852734bf9863fa3511727afe720afcabd7e24d",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/screenshots/homepage.jpg",
+      "git_blob_sha1": "0f14ff6072cf051665ea4dbcc9ada97eb1b077cb",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/screenshots/logo.jpg",
+      "git_blob_sha1": "2d22d430ae3ad03f062fbd46ec4ea47b5ab2ae27",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/screenshots/permission.jpg",
+      "git_blob_sha1": "b034f6338c9033878f58feb8e76a037a69209be1",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/index.html",
+      "git_blob_sha1": "0193ea5ddace0a0213680f117c719462a8225028",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "git_blob_sha1": "536c54122bdd121e7a048209db61904d7b9c578c",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/package.json",
+      "git_blob_sha1": "3eb545f48c51f812156815c71ae7d10892c583fe",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/public/boot-status.js",
+      "git_blob_sha1": "1790454d492bd2a70e2a77c388b42b80db6217ad",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/public/brand/favicon.svg",
+      "git_blob_sha1": "59a96acbe19ca8348fafdd6e87509f66190a1033",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/public/brand/hongwen-logo.jpg",
+      "git_blob_sha1": "a349f77b241271485e6125460dbc840ea2c50e8c",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/Admin.vue",
+      "git_blob_sha1": "cf6a3386513c9e060afa7d1a097e3ceca22b18fe",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/App.vue",
+      "git_blob_sha1": "1eb744dbe3f22a0df132b1d7f6e0c59fd8aabd0a",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/BrandLogo.vue",
+      "git_blob_sha1": "22a4b2c32e9495c9bcaccf999884ad5575db10c0",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/Student.vue",
+      "git_blob_sha1": "b932de0d84dbcc5f746ff0afabc667e8100eec83",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/api.ts",
+      "git_blob_sha1": "e31b12f81f965ad03fb25272f83ba165d102ecf4",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/course-screen.ts",
+      "git_blob_sha1": "6f34d5a5275d70ac659947b340fedf212dda44af",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/latest.ts",
+      "git_blob_sha1": "38786c83d9ee8f6d6de14ec9f163f647f51055e8",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/main.ts",
+      "git_blob_sha1": "eb9328c4b58bbeb463e03c8d7a4eed531052bfa2",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/playback.ts",
+      "git_blob_sha1": "27281fc6b3ab4a736bf080626eeed3d921316fa7",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/refinements.css",
+      "git_blob_sha1": "87de3da86c1f5efb3a8d6c63bd4c4c991225ad1f",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/route-feedback.ts",
+      "git_blob_sha1": "f809d96a432b0fe10a7306a051388697c88d3d7e",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/store.ts",
+      "git_blob_sha1": "2a2fe399201bd452c0efccde525706f44b7511e2",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/style.css",
+      "git_blob_sha1": "9b9a87b052381d79c3942882275f06c62800712b",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/src/upload.ts",
+      "git_blob_sha1": "26458f5d589177c604c3dc6b26996fad38d81f8b",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/tests/admin-dialog.test.ts",
+      "git_blob_sha1": "443ceea391dd9dc998fec154399e4ce29cb1c20a",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/tests/api.test.ts",
+      "git_blob_sha1": "465c57fb2b965797f77116032914003f7d96a22e",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/tests/course-screen.test.ts",
+      "git_blob_sha1": "76b0a316b4ba87d887b340f63bbcc49d5c78f7b6",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/tests/latest.test.ts",
+      "git_blob_sha1": "7b30ade875324fedda32e928b43e98d60ad3082f",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/tests/playback.test.ts",
+      "git_blob_sha1": "644ad0a4b28ac1d8bed732319f4844cdf41cc86e",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/tests/route-feedback.test.ts",
+      "git_blob_sha1": "bf12957a11b88e07a281b7e7c8266da4c6c44891",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/tests/store.test.ts",
+      "git_blob_sha1": "6d0725346de6539ac5c4ca8eb31678efbab75b69",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/tests/upload.test.ts",
+      "git_blob_sha1": "8fe096e320bec4ecf18697f36c3c572ee899b0ee",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "git_blob_sha1": "be8eb49cf24ddfda17da43e36296e4b16400124b",
+      "mode": "100644"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "git_blob_sha1": "00f04302c74b97cca9d74dfd341341e9655ca0a1",
+      "mode": "100644"
+    },
+    {
+      "path": "infra/Dockerfile.api",
+      "git_blob_sha1": "a92d57a022dfa4302095e2873fadf436b3f72684",
+      "mode": "100644"
+    },
+    {
+      "path": "infra/Dockerfile.web",
+      "git_blob_sha1": "1a548b7afeaebf114646ec0cf151cd30ad0d767c",
+      "mode": "100644"
+    },
+    {
+      "path": "infra/nginx.conf",
+      "git_blob_sha1": "2ec4d0439df9edf9e53036c214d25aec45776158",
+      "mode": "100644"
+    },
+    {
+      "path": "infra/nginx.preview-realip.conf",
+      "git_blob_sha1": "5ba6da1daa8670ccc532b17d8b9686e1d999367f",
+      "mode": "100644"
+    },
+    {
+      "path": "package.json",
+      "git_blob_sha1": "d09f78b23109e43f447e6f4ab7c7be06aaf3f13e",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/apply_mobile_update.py",
+      "git_blob_sha1": "7e275a55a6056f988c455add984e076fac374536",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/apply_password_update.py",
+      "git_blob_sha1": "b6ff52433b31f572d8c12a2969d8d8e620126906",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/apply_ui_upload_update.py",
+      "git_blob_sha1": "8fd570477cfe9d7f1ea68c52637d50732335d943",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/bootstrap.py",
+      "git_blob_sha1": "7df3484ab384bd6a5309b70653eae4ea71451a32",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/browser_delivery.py",
+      "git_blob_sha1": "5ac9055616ab89e0a0640c1f95e1e7aeac7c1304",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/check_backend.py",
+      "git_blob_sha1": "63c80e114f3f085e00a6b31dcd0e3dfdf6d4698c",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/container_start.py",
+      "git_blob_sha1": "d4ba1a4653b483b31f49fdeebc30bfbc7c3485a3",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/export_api.py",
+      "git_blob_sha1": "6b96f1684e3974afb2e21b93340994f4c1793185",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/http_smoke.py",
+      "git_blob_sha1": "e063ccf94adf81ae0b0fe0849cc94878a2a7b8d4",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/lan_preview.py",
+      "git_blob_sha1": "532b5ed771669c67665a6ae6a45f04bd83782aa2",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/local_setup.py",
+      "git_blob_sha1": "148e4e6a9e3eea342940f4ed8e846a9843670cd6",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/migrate.py",
+      "git_blob_sha1": "b5063ad2ecf29f3557dfa4d793b7587e4ea62047",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/ngrok_preview.py",
+      "git_blob_sha1": "f80871b622b6cd248fb0a74b9799862aa56be7bd",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/proxy_acceptance.py",
+      "git_blob_sha1": "4efae3d90832a8c9e3174bafab3695859adde353",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/public_preview.py",
+      "git_blob_sha1": "3d40acabfaf8f31683ae4979093b83b6b4b6f361",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/run_backend.py",
+      "git_blob_sha1": "6b738025b0558a2882cfc6b6bf55ab39c923c434",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/serve.py",
+      "git_blob_sha1": "c5227d41c8b7caab4713748efada80b45b3e18d2",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/tests/test_ngrok_preview.py",
+      "git_blob_sha1": "3547deac73de66aee342c7baefec99dae597f3aa",
+      "mode": "100644"
+    }
+  ]
+}
