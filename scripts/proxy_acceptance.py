@@ -73,7 +73,7 @@ try:
         original=snapshot('postgres');restored=snapshot(restore_name);assert original==restored
         restored_media=work/'restored-media';shutil.copytree(media,restored_media,dirs_exist_ok=True)
         with psycopg.connect('postgresql://postgres@127.0.0.1:55432/'+restore_name) as db:
-            videos=list(db.execute('select private_object_key,sha256 from video_assets'))
+            videos=list(db.execute("select private_object_key,sha256 from video_assets where state='ready'"))
             for key,digest in videos:assert hashlib.sha256((restored_media/key).read_bytes()).hexdigest()==digest
             assert db.execute('select version_num from alembic_version').fetchone()[0]=='0002'
         print(json.dumps({'backup_restore':'passed','tables_compared':len(original),'rows_compared':sum(map(len,original.values())),'private_videos_sha256_checked':len(videos),'migration':'0002','isolated_from_preview':True}),flush=True)

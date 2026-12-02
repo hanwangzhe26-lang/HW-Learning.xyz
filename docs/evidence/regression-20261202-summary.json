@@ -1,0 +1,22 @@
+{
+  "baseline": "82ddf186785d8cc93904e6f1dcdb84a86918393d",
+  "database": "isolated PostgreSQL 16.2",
+  "mock_database": false,
+  "backend_exit": 0,
+  "http_exit": 0,
+  "restart_exit": 0,
+  "backup_restore": "passed",
+  "tables_compared": 20,
+  "rows_compared": 1200,
+  "private_videos_verified": 29,
+  "backend_tests": 106,
+  "frontend_tests": 44,
+  "ngrok_launcher_tests": 10,
+  "http_checks": 23,
+  "restart_checks": 7,
+  "frontend_build": "passed",
+  "product_sources_match_baseline": true,
+  "user_phone_acceptance": "reported_complete_before_this_run",
+  "final_manual_delivery_acceptance": "pending",
+  "native_nginx_docker_and_live_ngrok": "not_executed_this_run"
+}

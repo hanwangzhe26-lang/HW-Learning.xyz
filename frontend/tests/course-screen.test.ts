@@ -28,7 +28,7 @@ describe('real Student.vue loading render',()=>{
   let Student:any
   beforeAll(async()=>{
     const {createServer}=await import('vite')
-    server=await createServer({root:process.cwd(),server:{middlewareMode:true},appType:'custom'})
+    server=await createServer({root:process.cwd(),server:{middlewareMode:true,hmr:{server:(await import('node:http')).createServer()}},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'})
     Student=(await server.ssrLoadModule('/src/Student.vue')).default
   },30000)
   afterAll(async()=>{await server?.close();vi.unstubAllGlobals()})

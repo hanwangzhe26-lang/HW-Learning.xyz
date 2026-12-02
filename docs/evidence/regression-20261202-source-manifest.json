@@ -1,0 +1,673 @@
+{
+  "baseline": "82ddf186785d8cc93904e6f1dcdb84a86918393d",
+  "changed_test_tools_or_docs": [
+    "docs/FINAL_ACCEPTANCE.md",
+    "docs/USER_VERIFICATION.md",
+    "frontend/tests/course-screen.test.ts",
+    "frontend/tests/route-feedback.test.ts",
+    "scripts/proxy_acceptance.py"
+  ],
+  "product_sources_match_baseline": true,
+  "files": [
+    {
+      "path": ".dockerignore",
+      "baseline_sha": "7861c56bac95eddc87145a42165f8aba5109110b",
+      "tested_sha": "7861c56bac95eddc87145a42165f8aba5109110b"
+    },
+    {
+      "path": ".env.example",
+      "baseline_sha": "b4a6ba47ad00a27480f4b65eeb923a8d54e7a750",
+      "tested_sha": "b4a6ba47ad00a27480f4b65eeb923a8d54e7a750"
+    },
+    {
+      "path": ".gitignore",
+      "baseline_sha": "da850cbc2c8447a540379d7b4b0466bf7d331a5f",
+      "tested_sha": "da850cbc2c8447a540379d7b4b0466bf7d331a5f"
+    },
+    {
+      "path": "DESIGN.md",
+      "baseline_sha": "38916a166f6684eb9a72ee5faadcf66ae2e133be",
+      "tested_sha": "38916a166f6684eb9a72ee5faadcf66ae2e133be"
+    },
+    {
+      "path": "README.md",
+      "baseline_sha": "5d238ff8b6ebec87d1f1fe1fbe2d15155e9f9c56",
+      "tested_sha": "5d238ff8b6ebec87d1f1fe1fbe2d15155e9f9c56"
+    },
+    {
+      "path": "backend/alembic.ini",
+      "baseline_sha": "400d2827c70fdc0a35b5f13e2a0825668d996ef4",
+      "tested_sha": "400d2827c70fdc0a35b5f13e2a0825668d996ef4"
+    },
+    {
+      "path": "backend/app/adapters.py",
+      "baseline_sha": "8b4426ef8c4ce0a25c21f42a75c44f57f9354ad0",
+      "tested_sha": "8b4426ef8c4ce0a25c21f42a75c44f57f9354ad0"
+    },
+    {
+      "path": "backend/app/chunk_uploads.py",
+      "baseline_sha": "a05bffd6c2dc0c4448d6b5d83f19ec6a1b630b79",
+      "tested_sha": "a05bffd6c2dc0c4448d6b5d83f19ec6a1b630b79"
+    },
+    {
+      "path": "backend/app/core.py",
+      "baseline_sha": "6596eb42122457b593e000df08ff869a7a40b558",
+      "tested_sha": "6596eb42122457b593e000df08ff869a7a40b558"
+    },
+    {
+      "path": "backend/app/environment.py",
+      "baseline_sha": "cafe2d22a0cfc9afff191595abeee29e55b1a251",
+      "tested_sha": "cafe2d22a0cfc9afff191595abeee29e55b1a251"
+    },
+    {
+      "path": "backend/app/main.py",
+      "baseline_sha": "f35d634ea8d81c07512cd48724a65ccb8fbcf9b7",
+      "tested_sha": "f35d634ea8d81c07512cd48724a65ccb8fbcf9b7"
+    },
+    {
+      "path": "backend/app/models.py",
+      "baseline_sha": "feaa749262791b4c4579b1b5e86534ab3ca3faf4",
+      "tested_sha": "feaa749262791b4c4579b1b5e86534ab3ca3faf4"
+    },
+    {
+      "path": "backend/app/protection.py",
+      "baseline_sha": "6c82757b2653937a6826955b754e274ee5f9849e",
+      "tested_sha": "6c82757b2653937a6826955b754e274ee5f9849e"
+    },
+    {
+      "path": "backend/app/schemas.py",
+      "baseline_sha": "007ebfddbcf41fbe7d1cffec14e8b7c0eabaadb5",
+      "tested_sha": "007ebfddbcf41fbe7d1cffec14e8b7c0eabaadb5"
+    },
+    {
+      "path": "backend/migrations/env.py",
+      "baseline_sha": "51de27d54f45dd5dd6d2db48fcb4680aefd5ff10",
+      "tested_sha": "51de27d54f45dd5dd6d2db48fcb4680aefd5ff10"
+    },
+    {
+      "path": "backend/migrations/schema.sql",
+      "baseline_sha": "1a2c5ed567b4801215e351abba5f893876e2c50e",
+      "tested_sha": "1a2c5ed567b4801215e351abba5f893876e2c50e"
+    },
+    {
+      "path": "backend/migrations/versions/0001_initial.py",
+      "baseline_sha": "4f0f92942b18591336bd49a59ee9d0edef28a7c1",
+      "tested_sha": "4f0f92942b18591336bd49a59ee9d0edef28a7c1"
+    },
+    {
+      "path": "backend/migrations/versions/0002_password_mode.py",
+      "baseline_sha": "25db3ffd00f40bcfb677552514954fa5b23e38a7",
+      "tested_sha": "25db3ffd00f40bcfb677552514954fa5b23e38a7"
+    },
+    {
+      "path": "backend/pytest.ini",
+      "baseline_sha": "c8c9c7579d18350246939523ed2ce6c1e369a28e",
+      "tested_sha": "c8c9c7579d18350246939523ed2ce6c1e369a28e"
+    },
+    {
+      "path": "backend/requirements.in",
+      "baseline_sha": "7e22a1cbabf6b126b7c44158fb4d785e1db48e3a",
+      "tested_sha": "7e22a1cbabf6b126b7c44158fb4d785e1db48e3a"
+    },
+    {
+      "path": "backend/requirements.lock",
+      "baseline_sha": "7fbe25f3527b2c66370ba8f64ea35751d1f13501",
+      "tested_sha": "7fbe25f3527b2c66370ba8f64ea35751d1f13501"
+    },
+    {
+      "path": "backend/tests/__init__.py",
+      "baseline_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "tested_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "baseline_sha": "bb00f20546067432ce2a4a47ca8e447b2a0cfe33",
+      "tested_sha": "bb00f20546067432ce2a4a47ca8e447b2a0cfe33"
+    },
+    {
+      "path": "backend/tests/test_acceptance_completion.py",
+      "baseline_sha": "ac94ad18b642e8092340086b4f32516e888e9e6c",
+      "tested_sha": "ac94ad18b642e8092340086b4f32516e888e9e6c"
+    },
+    {
+      "path": "backend/tests/test_availability_and_access.py",
+      "baseline_sha": "a8bf6ade3c5916fb5fd912cadcac5d5af04874cb",
+      "tested_sha": "a8bf6ade3c5916fb5fd912cadcac5d5af04874cb"
+    },
+    {
+      "path": "backend/tests/test_chunk_uploads.py",
+      "baseline_sha": "554a41cec79e06b8ad68eab04129b2ee45e0f1bc",
+      "tested_sha": "554a41cec79e06b8ad68eab04129b2ee45e0f1bc"
+    },
+    {
+      "path": "backend/tests/test_lan_launcher.py",
+      "baseline_sha": "a0425dbcde711857b06f76bf0559791004bc33b1",
+      "tested_sha": "a0425dbcde711857b06f76bf0559791004bc33b1"
+    },
+    {
+      "path": "backend/tests/test_password_policy.py",
+      "baseline_sha": "529ce3f5bfcfbaf28100b1ae0f8894775a77da7a",
+      "tested_sha": "529ce3f5bfcfbaf28100b1ae0f8894775a77da7a"
+    },
+    {
+      "path": "backend/tests/test_public_preview.py",
+      "baseline_sha": "1a546bc590bb2bf5c9559e3fa7f112f423ef496e",
+      "tested_sha": "1a546bc590bb2bf5c9559e3fa7f112f423ef496e"
+    },
+    {
+      "path": "backend/tests/test_security_regressions.py",
+      "baseline_sha": "70f087699e3029a5f99d95de73c762b8941d39df",
+      "tested_sha": "70f087699e3029a5f99d95de73c762b8941d39df"
+    },
+    {
+      "path": "backend/tests/test_workflow.py",
+      "baseline_sha": "59fe9825f285250863ba78322f0ec097c57eb07d",
+      "tested_sha": "59fe9825f285250863ba78322f0ec097c57eb07d"
+    },
+    {
+      "path": "compose.preview.yaml",
+      "baseline_sha": "0a73fab926dd8542ce211f6a6d06307a63190451",
+      "tested_sha": "0a73fab926dd8542ce211f6a6d06307a63190451"
+    },
+    {
+      "path": "compose.yaml",
+      "baseline_sha": "8a15af2da9ace602d96a328dc9e63b6ad748c2cd",
+      "tested_sha": "8a15af2da9ace602d96a328dc9e63b6ad748c2cd"
+    },
+    {
+      "path": "docs/API.md",
+      "baseline_sha": "bd88b51e819b9d4827934866cb1f05915dcc272a",
+      "tested_sha": "bd88b51e819b9d4827934866cb1f05915dcc272a"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "baseline_sha": "0f3a7f34eae1c15e1118110ce7a6a6640e7a7cd4",
+      "tested_sha": "0f3a7f34eae1c15e1118110ce7a6a6640e7a7cd4"
+    },
+    {
+      "path": "docs/FINAL_ACCEPTANCE.md",
+      "baseline_sha": "9e924449552e6397206030008b065f039cfe026c",
+      "tested_sha": "b859934f3dd1e7c76067d78085129c93043306db"
+    },
+    {
+      "path": "docs/INTEGRATION.md",
+      "baseline_sha": "097bc1277b6bf5dcc1413b8ddafefe7c53f31ca4",
+      "tested_sha": "097bc1277b6bf5dcc1413b8ddafefe7c53f31ca4"
+    },
+    {
+      "path": "docs/MOBILE_AVAILABILITY_REVIEW.md",
+      "baseline_sha": "608b7f7e27d820026b6c3e6713c9c4044ba8ad01",
+      "tested_sha": "608b7f7e27d820026b6c3e6713c9c4044ba8ad01"
+    },
+    {
+      "path": "docs/MOBILE_LAN_UPDATE.md",
+      "baseline_sha": "12f7c047263229b20c7555fd61efc1e495af1028",
+      "tested_sha": "12f7c047263229b20c7555fd61efc1e495af1028"
+    },
+    {
+      "path": "docs/NGROK_PREVIEW.md",
+      "baseline_sha": "ee120e9c899bdd73c7639df449153c72672c7d23",
+      "tested_sha": "ee120e9c899bdd73c7639df449153c72672c7d23"
+    },
+    {
+      "path": "docs/PERSONAL_PREVIEW.md",
+      "baseline_sha": "66b33874f611f0109159e4c31346bdbf32c5bda9",
+      "tested_sha": "66b33874f611f0109159e4c31346bdbf32c5bda9"
+    },
+    {
+      "path": "docs/SECURITY.md",
+      "baseline_sha": "662a2d4f7839463bb1bf3f0d8159c1985b0884f6",
+      "tested_sha": "662a2d4f7839463bb1bf3f0d8159c1985b0884f6"
+    },
+    {
+      "path": "docs/SECURITY_REVIEW.md",
+      "baseline_sha": "707d677ac3d8261d5be66cf04c3645db68f5be20",
+      "tested_sha": "707d677ac3d8261d5be66cf04c3645db68f5be20"
+    },
+    {
+      "path": "docs/TEST_RESULTS.md",
+      "baseline_sha": "5957f205f8ef11de1b6b6a2deb86e3743d9681d7",
+      "tested_sha": "5957f205f8ef11de1b6b6a2deb86e3743d9681d7"
+    },
+    {
+      "path": "docs/UI_UPLOAD_UPDATE.md",
+      "baseline_sha": "9650d910a309fed28bb25caa310827c63c9ee60a",
+      "tested_sha": "9650d910a309fed28bb25caa310827c63c9ee60a"
+    },
+    {
+      "path": "docs/UNFINISHED.md",
+      "baseline_sha": "ead616cf581e9ad1cabf23950906e2807656eafd",
+      "tested_sha": "ead616cf581e9ad1cabf23950906e2807656eafd"
+    },
+    {
+      "path": "docs/USER_VERIFICATION.md",
+      "baseline_sha": "6891451987ac723099b24f2e7118e88e643529e4",
+      "tested_sha": "1cede54f8ac7b40686000ba7e345c3af45a17e17"
+    },
+    {
+      "path": "docs/evidence/availability-before.log",
+      "baseline_sha": "7ac5291b524604dc1976ff2774278d583adbebba",
+      "tested_sha": "7ac5291b524604dc1976ff2774278d583adbebba"
+    },
+    {
+      "path": "docs/evidence/backend-test.log",
+      "baseline_sha": "5018ea768e1f0cc571c2f834a561c89b77de9c52",
+      "tested_sha": "5018ea768e1f0cc571c2f834a561c89b77de9c52"
+    },
+    {
+      "path": "docs/evidence/final-backend.log",
+      "baseline_sha": "81b1619c8e934208f5894de4ec220ab7e91fa954",
+      "tested_sha": "81b1619c8e934208f5894de4ec220ab7e91fa954"
+    },
+    {
+      "path": "docs/evidence/final-browser-results.json",
+      "baseline_sha": "5cdbb2f128a011f735590ef05f60f2f84909ed60",
+      "tested_sha": "5cdbb2f128a011f735590ef05f60f2f84909ed60"
+    },
+    {
+      "path": "docs/evidence/final-build.log",
+      "baseline_sha": "6bd7ebc30070d9b15d676b182a85dc30ed912d5c",
+      "tested_sha": "6bd7ebc30070d9b15d676b182a85dc30ed912d5c"
+    },
+    {
+      "path": "docs/evidence/final-collect.log",
+      "baseline_sha": "882e77187aaa185769956b1bbd9513a41f9c0515",
+      "tested_sha": "882e77187aaa185769956b1bbd9513a41f9c0515"
+    },
+    {
+      "path": "docs/evidence/final-frontend.log",
+      "baseline_sha": "969a0124df2523026b2a81abd84abe4c8ec2a1f8",
+      "tested_sha": "969a0124df2523026b2a81abd84abe4c8ec2a1f8"
+    },
+    {
+      "path": "docs/evidence/final-proxy.log",
+      "baseline_sha": "e0dba9142642b5512ac4688e4a9dc971d8a1ef4e",
+      "tested_sha": "e0dba9142642b5512ac4688e4a9dc971d8a1ef4e"
+    },
+    {
+      "path": "docs/evidence/frontend-api-before.log",
+      "baseline_sha": "c1194916bfdf1ebadc5a1704b2241f7a350a6f05",
+      "tested_sha": "c1194916bfdf1ebadc5a1704b2241f7a350a6f05"
+    },
+    {
+      "path": "docs/evidence/frontend-build.log",
+      "baseline_sha": "ab696bedc6771dbdcbf75ba69dbc91367f44d8ba",
+      "tested_sha": "ab696bedc6771dbdcbf75ba69dbc91367f44d8ba"
+    },
+    {
+      "path": "docs/evidence/frontend-store-before.log",
+      "baseline_sha": "a9372fa893915fc927eb52c43beffbb35fc3f93a",
+      "tested_sha": "a9372fa893915fc927eb52c43beffbb35fc3f93a"
+    },
+    {
+      "path": "docs/evidence/frontend-test.log",
+      "baseline_sha": "665889fc8c106e7ae82efd8fbd2f2797e5124b5a",
+      "tested_sha": "665889fc8c106e7ae82efd8fbd2f2797e5124b5a"
+    },
+    {
+      "path": "docs/evidence/http-smoke.log",
+      "baseline_sha": "ed4ee936267b2ccad4f946159bc52bf69dee76ae",
+      "tested_sha": "ed4ee936267b2ccad4f946159bc52bf69dee76ae"
+    },
+    {
+      "path": "docs/evidence/mobile-availability-after.log",
+      "baseline_sha": "16347cd5ba15a8aa40a7b076cbf393b89693619e",
+      "tested_sha": "16347cd5ba15a8aa40a7b076cbf393b89693619e"
+    },
+    {
+      "path": "docs/evidence/mobile-browser-results.json",
+      "baseline_sha": "6d8f02c465de0b32fc7ef48379aed555bd439dd4",
+      "tested_sha": "6d8f02c465de0b32fc7ef48379aed555bd439dd4"
+    },
+    {
+      "path": "docs/evidence/mobile-build.log",
+      "baseline_sha": "5ad82de7e6a399091e9204594df41180a06afd78",
+      "tested_sha": "5ad82de7e6a399091e9204594df41180a06afd78"
+    },
+    {
+      "path": "docs/evidence/mobile-collect.log",
+      "baseline_sha": "ec434e01f5b8a8a542c1c7f78fcdbe796ed7dc87",
+      "tested_sha": "ec434e01f5b8a8a542c1c7f78fcdbe796ed7dc87"
+    },
+    {
+      "path": "docs/evidence/mobile-frontend-tests.log",
+      "baseline_sha": "11d4fba4d155406b03484d9e983add1f9505b31c",
+      "tested_sha": "11d4fba4d155406b03484d9e983add1f9505b31c"
+    },
+    {
+      "path": "docs/evidence/mobile-http.log",
+      "baseline_sha": "61957033762b5c3d698e6bd65a379ea5dfee8414",
+      "tested_sha": "61957033762b5c3d698e6bd65a379ea5dfee8414"
+    },
+    {
+      "path": "docs/evidence/public-preview-backend.log",
+      "baseline_sha": "e1b0a09c0a83ec9416fb640b7588b1e564013d9d",
+      "tested_sha": "e1b0a09c0a83ec9416fb640b7588b1e564013d9d"
+    },
+    {
+      "path": "docs/evidence/public-preview-build.log",
+      "baseline_sha": "1d298d4642229801b7eba3d98b44437398435d81",
+      "tested_sha": "1d298d4642229801b7eba3d98b44437398435d81"
+    },
+    {
+      "path": "docs/evidence/public-preview-collect.log",
+      "baseline_sha": "ced0a9043aa993eaf9c0b08f317d6f88b2a158f4",
+      "tested_sha": "ced0a9043aa993eaf9c0b08f317d6f88b2a158f4"
+    },
+    {
+      "path": "docs/evidence/public-preview-frontend.log",
+      "baseline_sha": "dcc3d94b83fdf5d24bcaae01209b5ec630d5fe5f",
+      "tested_sha": "dcc3d94b83fdf5d24bcaae01209b5ec630d5fe5f"
+    },
+    {
+      "path": "docs/evidence/public-preview-launch.log",
+      "baseline_sha": "6e05afbc50573ec0ff07d50f53a3517481be275a",
+      "tested_sha": "6e05afbc50573ec0ff07d50f53a3517481be275a"
+    },
+    {
+      "path": "docs/evidence/public-preview-network.txt",
+      "baseline_sha": "1a7c0af97ba51db46cf73676f86904ab435e8038",
+      "tested_sha": "1a7c0af97ba51db46cf73676f86904ab435e8038"
+    },
+    {
+      "path": "docs/evidence/public-preview-nginx.log",
+      "baseline_sha": "ac56b8a8fcc2af814ac4cb29217d2e0ade19fec5",
+      "tested_sha": "ac56b8a8fcc2af814ac4cb29217d2e0ade19fec5"
+    },
+    {
+      "path": "docs/evidence/pytest-collect.log",
+      "baseline_sha": "449bea6ebcd3f37ab3b22cab6a6cdb2afb331082",
+      "tested_sha": "449bea6ebcd3f37ab3b22cab6a6cdb2afb331082"
+    },
+    {
+      "path": "docs/evidence/security-before.log",
+      "baseline_sha": "f2abac6f9194f42119e3cd4e82af969e6e1d8b92",
+      "tested_sha": "f2abac6f9194f42119e3cd4e82af969e6e1d8b92"
+    },
+    {
+      "path": "docs/openapi.json",
+      "baseline_sha": "dc852734bf9863fa3511727afe720afcabd7e24d",
+      "tested_sha": "dc852734bf9863fa3511727afe720afcabd7e24d"
+    },
+    {
+      "path": "docs/screenshots/homepage.jpg",
+      "baseline_sha": "0f14ff6072cf051665ea4dbcc9ada97eb1b077cb",
+      "tested_sha": "0f14ff6072cf051665ea4dbcc9ada97eb1b077cb"
+    },
+    {
+      "path": "docs/screenshots/logo.jpg",
+      "baseline_sha": "2d22d430ae3ad03f062fbd46ec4ea47b5ab2ae27",
+      "tested_sha": "2d22d430ae3ad03f062fbd46ec4ea47b5ab2ae27"
+    },
+    {
+      "path": "docs/screenshots/permission.jpg",
+      "baseline_sha": "b034f6338c9033878f58feb8e76a037a69209be1",
+      "tested_sha": "b034f6338c9033878f58feb8e76a037a69209be1"
+    },
+    {
+      "path": "frontend/index.html",
+      "baseline_sha": "0193ea5ddace0a0213680f117c719462a8225028",
+      "tested_sha": "0193ea5ddace0a0213680f117c719462a8225028"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "baseline_sha": "536c54122bdd121e7a048209db61904d7b9c578c",
+      "tested_sha": "536c54122bdd121e7a048209db61904d7b9c578c"
+    },
+    {
+      "path": "frontend/package.json",
+      "baseline_sha": "3eb545f48c51f812156815c71ae7d10892c583fe",
+      "tested_sha": "3eb545f48c51f812156815c71ae7d10892c583fe"
+    },
+    {
+      "path": "frontend/public/boot-status.js",
+      "baseline_sha": "1790454d492bd2a70e2a77c388b42b80db6217ad",
+      "tested_sha": "1790454d492bd2a70e2a77c388b42b80db6217ad"
+    },
+    {
+      "path": "frontend/public/brand/favicon.svg",
+      "baseline_sha": "59a96acbe19ca8348fafdd6e87509f66190a1033",
+      "tested_sha": "59a96acbe19ca8348fafdd6e87509f66190a1033"
+    },
+    {
+      "path": "frontend/public/brand/hongwen-logo.jpg",
+      "baseline_sha": "a349f77b241271485e6125460dbc840ea2c50e8c",
+      "tested_sha": "a349f77b241271485e6125460dbc840ea2c50e8c"
+    },
+    {
+      "path": "frontend/src/Admin.vue",
+      "baseline_sha": "cf6a3386513c9e060afa7d1a097e3ceca22b18fe",
+      "tested_sha": "cf6a3386513c9e060afa7d1a097e3ceca22b18fe"
+    },
+    {
+      "path": "frontend/src/App.vue",
+      "baseline_sha": "1eb744dbe3f22a0df132b1d7f6e0c59fd8aabd0a",
+      "tested_sha": "1eb744dbe3f22a0df132b1d7f6e0c59fd8aabd0a"
+    },
+    {
+      "path": "frontend/src/BrandLogo.vue",
+      "baseline_sha": "22a4b2c32e9495c9bcaccf999884ad5575db10c0",
+      "tested_sha": "22a4b2c32e9495c9bcaccf999884ad5575db10c0"
+    },
+    {
+      "path": "frontend/src/Student.vue",
+      "baseline_sha": "b932de0d84dbcc5f746ff0afabc667e8100eec83",
+      "tested_sha": "b932de0d84dbcc5f746ff0afabc667e8100eec83"
+    },
+    {
+      "path": "frontend/src/api.ts",
+      "baseline_sha": "e31b12f81f965ad03fb25272f83ba165d102ecf4",
+      "tested_sha": "e31b12f81f965ad03fb25272f83ba165d102ecf4"
+    },
+    {
+      "path": "frontend/src/course-screen.ts",
+      "baseline_sha": "6f34d5a5275d70ac659947b340fedf212dda44af",
+      "tested_sha": "6f34d5a5275d70ac659947b340fedf212dda44af"
+    },
+    {
+      "path": "frontend/src/latest.ts",
+      "baseline_sha": "38786c83d9ee8f6d6de14ec9f163f647f51055e8",
+      "tested_sha": "38786c83d9ee8f6d6de14ec9f163f647f51055e8"
+    },
+    {
+      "path": "frontend/src/main.ts",
+      "baseline_sha": "eb9328c4b58bbeb463e03c8d7a4eed531052bfa2",
+      "tested_sha": "eb9328c4b58bbeb463e03c8d7a4eed531052bfa2"
+    },
+    {
+      "path": "frontend/src/playback.ts",
+      "baseline_sha": "27281fc6b3ab4a736bf080626eeed3d921316fa7",
+      "tested_sha": "27281fc6b3ab4a736bf080626eeed3d921316fa7"
+    },
+    {
+      "path": "frontend/src/refinements.css",
+      "baseline_sha": "87de3da86c1f5efb3a8d6c63bd4c4c991225ad1f",
+      "tested_sha": "87de3da86c1f5efb3a8d6c63bd4c4c991225ad1f"
+    },
+    {
+      "path": "frontend/src/route-feedback.ts",
+      "baseline_sha": "f809d96a432b0fe10a7306a051388697c88d3d7e",
+      "tested_sha": "f809d96a432b0fe10a7306a051388697c88d3d7e"
+    },
+    {
+      "path": "frontend/src/store.ts",
+      "baseline_sha": "2a2fe399201bd452c0efccde525706f44b7511e2",
+      "tested_sha": "2a2fe399201bd452c0efccde525706f44b7511e2"
+    },
+    {
+      "path": "frontend/src/style.css",
+      "baseline_sha": "9b9a87b052381d79c3942882275f06c62800712b",
+      "tested_sha": "9b9a87b052381d79c3942882275f06c62800712b"
+    },
+    {
+      "path": "frontend/src/upload.ts",
+      "baseline_sha": "26458f5d589177c604c3dc6b26996fad38d81f8b",
+      "tested_sha": "26458f5d589177c604c3dc6b26996fad38d81f8b"
+    },
+    {
+      "path": "frontend/tests/admin-dialog.test.ts",
+      "baseline_sha": "443ceea391dd9dc998fec154399e4ce29cb1c20a",
+      "tested_sha": "443ceea391dd9dc998fec154399e4ce29cb1c20a"
+    },
+    {
+      "path": "frontend/tests/api.test.ts",
+      "baseline_sha": "465c57fb2b965797f77116032914003f7d96a22e",
+      "tested_sha": "465c57fb2b965797f77116032914003f7d96a22e"
+    },
+    {
+      "path": "frontend/tests/course-screen.test.ts",
+      "baseline_sha": "dfae40d8c0ca84534895d5c629aeb5972d3359d1",
+      "tested_sha": "76b0a316b4ba87d887b340f63bbcc49d5c78f7b6"
+    },
+    {
+      "path": "frontend/tests/latest.test.ts",
+      "baseline_sha": "7b30ade875324fedda32e928b43e98d60ad3082f",
+      "tested_sha": "7b30ade875324fedda32e928b43e98d60ad3082f"
+    },
+    {
+      "path": "frontend/tests/playback.test.ts",
+      "baseline_sha": "644ad0a4b28ac1d8bed732319f4844cdf41cc86e",
+      "tested_sha": "644ad0a4b28ac1d8bed732319f4844cdf41cc86e"
+    },
+    {
+      "path": "frontend/tests/route-feedback.test.ts",
+      "baseline_sha": "bfba3e21a6dfbe020d1a73d93a452575cd0fec75",
+      "tested_sha": "bf12957a11b88e07a281b7e7c8266da4c6c44891"
+    },
+    {
+      "path": "frontend/tests/store.test.ts",
+      "baseline_sha": "6d0725346de6539ac5c4ca8eb31678efbab75b69",
+      "tested_sha": "6d0725346de6539ac5c4ca8eb31678efbab75b69"
+    },
+    {
+      "path": "frontend/tests/upload.test.ts",
+      "baseline_sha": "8fe096e320bec4ecf18697f36c3c572ee899b0ee",
+      "tested_sha": "8fe096e320bec4ecf18697f36c3c572ee899b0ee"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "baseline_sha": "be8eb49cf24ddfda17da43e36296e4b16400124b",
+      "tested_sha": "be8eb49cf24ddfda17da43e36296e4b16400124b"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "baseline_sha": "00f04302c74b97cca9d74dfd341341e9655ca0a1",
+      "tested_sha": "00f04302c74b97cca9d74dfd341341e9655ca0a1"
+    },
+    {
+      "path": "infra/Dockerfile.api",
+      "baseline_sha": "a92d57a022dfa4302095e2873fadf436b3f72684",
+      "tested_sha": "a92d57a022dfa4302095e2873fadf436b3f72684"
+    },
+    {
+      "path": "infra/Dockerfile.web",
+      "baseline_sha": "1a548b7afeaebf114646ec0cf151cd30ad0d767c",
+      "tested_sha": "1a548b7afeaebf114646ec0cf151cd30ad0d767c"
+    },
+    {
+      "path": "infra/nginx.conf",
+      "baseline_sha": "2ec4d0439df9edf9e53036c214d25aec45776158",
+      "tested_sha": "2ec4d0439df9edf9e53036c214d25aec45776158"
+    },
+    {
+      "path": "infra/nginx.preview-realip.conf",
+      "baseline_sha": "5ba6da1daa8670ccc532b17d8b9686e1d999367f",
+      "tested_sha": "5ba6da1daa8670ccc532b17d8b9686e1d999367f"
+    },
+    {
+      "path": "package.json",
+      "baseline_sha": "d09f78b23109e43f447e6f4ab7c7be06aaf3f13e",
+      "tested_sha": "d09f78b23109e43f447e6f4ab7c7be06aaf3f13e"
+    },
+    {
+      "path": "scripts/apply_mobile_update.py",
+      "baseline_sha": "7e275a55a6056f988c455add984e076fac374536",
+      "tested_sha": "7e275a55a6056f988c455add984e076fac374536"
+    },
+    {
+      "path": "scripts/apply_password_update.py",
+      "baseline_sha": "b6ff52433b31f572d8c12a2969d8d8e620126906",
+      "tested_sha": "b6ff52433b31f572d8c12a2969d8d8e620126906"
+    },
+    {
+      "path": "scripts/apply_ui_upload_update.py",
+      "baseline_sha": "8fd570477cfe9d7f1ea68c52637d50732335d943",
+      "tested_sha": "8fd570477cfe9d7f1ea68c52637d50732335d943"
+    },
+    {
+      "path": "scripts/bootstrap.py",
+      "baseline_sha": "7df3484ab384bd6a5309b70653eae4ea71451a32",
+      "tested_sha": "7df3484ab384bd6a5309b70653eae4ea71451a32"
+    },
+    {
+      "path": "scripts/browser_delivery.py",
+      "baseline_sha": "5ac9055616ab89e0a0640c1f95e1e7aeac7c1304",
+      "tested_sha": "5ac9055616ab89e0a0640c1f95e1e7aeac7c1304"
+    },
+    {
+      "path": "scripts/check_backend.py",
+      "baseline_sha": "63c80e114f3f085e00a6b31dcd0e3dfdf6d4698c",
+      "tested_sha": "63c80e114f3f085e00a6b31dcd0e3dfdf6d4698c"
+    },
+    {
+      "path": "scripts/container_start.py",
+      "baseline_sha": "d4ba1a4653b483b31f49fdeebc30bfbc7c3485a3",
+      "tested_sha": "d4ba1a4653b483b31f49fdeebc30bfbc7c3485a3"
+    },
+    {
+      "path": "scripts/export_api.py",
+      "baseline_sha": "6b96f1684e3974afb2e21b93340994f4c1793185",
+      "tested_sha": "6b96f1684e3974afb2e21b93340994f4c1793185"
+    },
+    {
+      "path": "scripts/http_smoke.py",
+      "baseline_sha": "e063ccf94adf81ae0b0fe0849cc94878a2a7b8d4",
+      "tested_sha": "e063ccf94adf81ae0b0fe0849cc94878a2a7b8d4"
+    },
+    {
+      "path": "scripts/lan_preview.py",
+      "baseline_sha": "532b5ed771669c67665a6ae6a45f04bd83782aa2",
+      "tested_sha": "532b5ed771669c67665a6ae6a45f04bd83782aa2"
+    },
+    {
+      "path": "scripts/local_setup.py",
+      "baseline_sha": "148e4e6a9e3eea342940f4ed8e846a9843670cd6",
+      "tested_sha": "148e4e6a9e3eea342940f4ed8e846a9843670cd6"
+    },
+    {
+      "path": "scripts/migrate.py",
+      "baseline_sha": "b5063ad2ecf29f3557dfa4d793b7587e4ea62047",
+      "tested_sha": "b5063ad2ecf29f3557dfa4d793b7587e4ea62047"
+    },
+    {
+      "path": "scripts/ngrok_preview.py",
+      "baseline_sha": "f80871b622b6cd248fb0a74b9799862aa56be7bd",
+      "tested_sha": "f80871b622b6cd248fb0a74b9799862aa56be7bd"
+    },
+    {
+      "path": "scripts/proxy_acceptance.py",
+      "baseline_sha": "592a75015848c121bb9bcb5339aa65845419f4a2",
+      "tested_sha": "4efae3d90832a8c9e3174bafab3695859adde353"
+    },
+    {
+      "path": "scripts/public_preview.py",
+      "baseline_sha": "3d40acabfaf8f31683ae4979093b83b6b4b6f361",
+      "tested_sha": "3d40acabfaf8f31683ae4979093b83b6b4b6f361"
+    },
+    {
+      "path": "scripts/run_backend.py",
+      "baseline_sha": "6b738025b0558a2882cfc6b6bf55ab39c923c434",
+      "tested_sha": "6b738025b0558a2882cfc6b6bf55ab39c923c434"
+    },
+    {
+      "path": "scripts/serve.py",
+      "baseline_sha": "c5227d41c8b7caab4713748efada80b45b3e18d2",
+      "tested_sha": "c5227d41c8b7caab4713748efada80b45b3e18d2"
+    },
+    {
+      "path": "scripts/tests/test_ngrok_preview.py",
+      "baseline_sha": "3547deac73de66aee342c7baefec99dae597f3aa",
+      "tested_sha": "3547deac73de66aee342c7baefec99dae597f3aa"
+    }
+  ]
+}

@@ -1,3 +1,7 @@
+> 当前回归与最后人工验收以 [2026-12-02 报告](REGRESSION_2026-12-02.md) 和 [用户验收步骤](USER_VERIFICATION.md) 为准。以下保留为历史记录，测试数量与旧部署阻塞不代表当前状态。
+
+## 历史验收记录
+
 > 后续临时公网模式与62/17测试见[PERSONAL_PREVIEW.md](PERSONAL_PREVIEW.md)。公网发布目前仍受Docker缺失/隧道403阻塞，不能将本报告历史链路等同公网验收。
 
 # HW Learning 剩余验收与用户验证交接

@@ -38,7 +38,7 @@ describe('lazy route resource feedback',()=>{
 describe('actual application loading and failure UI',()=>{
   it('renders useful slow and failure states in App.vue',async()=>{
     const {createServer}=await import('vite')
-    const server=await createServer({root:process.cwd(),server:{middlewareMode:true},appType:'custom'})
+    const server=await createServer({root:process.cwd(),server:{middlewareMode:true,hmr:{server:(await import('node:http')).createServer()}},optimizeDeps:{noDiscovery:true,include:[]},appType:'custom'})
     try{
       const App=(await server.ssrLoadModule('/src/App.vue')).default
       const {routeFeedbackKey}=await server.ssrLoadModule('/src/route-feedback.ts')
