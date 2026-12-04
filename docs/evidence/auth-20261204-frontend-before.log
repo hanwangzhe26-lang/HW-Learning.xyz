@@ -1,0 +1,2 @@
+{"case":"retry-after-registration-succeeded-login-failed","calls":["/auth/register:new-user","/auth/login:new-user","/auth/register:new-user"],"errors":["temporary login failure","CONFLICT: account exists"],"registered":true}
+{"case":"editing-form-while-registration-pending","calls":["/auth/register:intended-user","/auth/login:edited-during-request","identity:edited-during-request"],"errors":[]}

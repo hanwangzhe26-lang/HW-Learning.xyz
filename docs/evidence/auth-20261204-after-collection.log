@@ -1,0 +1,22 @@
+tests/test_registration_integrity.py::test_normalized_duplicate_username_does_not_replace_existing_password
+tests/test_registration_integrity.py::test_public_code_collision_retries_without_touching_existing_user
+tests/test_registration_integrity.py::test_exhausted_public_code_collisions_leave_no_partial_account
+tests/test_registration_integrity.py::test_simultaneous_same_username_has_one_owner
+tests/test_registration_integrity.py::test_simultaneous_distinct_users_do_not_share_identity
+tests/test_registration_integrity.py::test_registration_failure_rolls_back_user_and_password
+tests/test_registration_integrity.py::test_expired_session_does_not_destroy_account_or_other_user_session
+tests/test_registration_integrity.py::test_password_is_hashed_and_session_tokens_are_not_in_public_responses
+tests/test_registration_integrity.py::test_invalid_registration_does_not_create_user
+tests/test_registration_integrity.py::test_register_limit_is_temporary_and_does_not_lock_existing_account
+tests/test_registration_integrity.py::test_ten_thousand_accounts_keep_login_lookup_and_ownership_separate
+
+=============================== warnings summary ===============================
+../.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /workspace/scratch/7a50e9b99a2e/hw-learning/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+11 tests collected in 0.44s

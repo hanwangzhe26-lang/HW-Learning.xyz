@@ -1,0 +1,25 @@
+
+> hw-learning-web@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /workspace/scratch/7a50e9b99a2e/hw-learning/frontend
+
+ ✓ tests/playback.test.ts (4 tests) 14ms
+ ✓ tests/api.test.ts (6 tests) 16ms
+ ✓ tests/store.test.ts (3 tests) 9ms
+ ✓ tests/upload.test.ts (11 tests) 134ms
+ ✓ tests/admin-dialog.test.ts (1 test) 101ms
+ ✓ tests/latest.test.ts (4 tests) 6ms
+ ✓ tests/route-feedback.test.ts (4 tests) 617ms
+   ✓ actual application loading and failure UI > renders useful slow and failure states in App.vue  548ms
+ ✓ tests/authentication.test.ts (9 tests) 952ms
+   ✓ Student.vue auth form submission > keeps one auth submission in flight even if unrelated page loading clears busy  881ms
+ ✓ tests/course-screen.test.ts (11 tests) 1355ms
+
+ Test Files  9 passed (9)
+      Tests  53 passed (53)
+   Start at  00:43:38
+   Duration  1.87s (transform 992ms, setup 0ms, collect 1.59s, tests 3.21s, environment 2ms, prepare 1.20s)
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.

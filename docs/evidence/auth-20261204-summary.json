@@ -1,0 +1,18 @@
+{
+  "baseline_commit": "0698d90c72d50365e7ecc696a84edc4d0f8d2402",
+  "source_files_verified": 41,
+  "database": "isolated PostgreSQL 16.2",
+  "before_backend": {
+    "passed": 8,
+    "failed": 3
+  },
+  "after_focused_backend": 11,
+  "full_backend": 117,
+  "bulk_accounts_inserted_per_run": 10000,
+  "bulk_accounts_sampled_for_login": 3,
+  "production_build": "passed",
+  "user_wsl_touched": false,
+  "live_preview_deployed": false,
+  "schema_migration_required": false,
+  "frontend_tests": 53
+}

@@ -1,0 +1,34 @@
+FFF........                                                              [100%]
+=================================== FAILURES ===================================
+____ test_normalized_duplicate_username_does_not_replace_existing_password _____
+tests/test_registration_integrity.py:23: in test_normalized_duplicate_username_does_not_replace_existing_password
+    assert second.json()['code'] == 'USERNAME_TAKEN'
+E   AssertionError: assert 'CONFLICT' == 'USERNAME_TAKEN'
+E     
+E     - USERNAME_TAKEN
+E     + CONFLICT
+______ test_public_code_collision_retries_without_touching_existing_user _______
+tests/test_registration_integrity.py:47: in test_public_code_collision_retries_without_touching_existing_user
+    assert result.status_code == 201, result.text
+E   AssertionError: {"code":"CONFLICT","message":"记录已存在或关联数据不允许此操作","request_id":"e0b11b40-ad9b-4308-9623-46142622f1a2"}
+E   assert 409 == 201
+E    +  where 409 = <Response [409 Conflict]>.status_code
+________ test_exhausted_public_code_collisions_leave_no_partial_account ________
+tests/test_registration_integrity.py:64: in test_exhausted_public_code_collisions_leave_no_partial_account
+    assert result.status_code == 503
+E   assert 409 == 503
+E    +  where 409 = <Response [409 Conflict]>.status_code
+=============================== warnings summary ===============================
+../.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /workspace/scratch/7a50e9b99a2e/hw-learning/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_registration_integrity.py::test_normalized_duplicate_username_does_not_replace_existing_password
+FAILED tests/test_registration_integrity.py::test_public_code_collision_retries_without_touching_existing_user
+FAILED tests/test_registration_integrity.py::test_exhausted_public_code_collisions_leave_no_partial_account
+3 failed, 8 passed, 1 warning in 4.47s

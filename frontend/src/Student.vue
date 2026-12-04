@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BrandLogo from './BrandLogo.vue'
 import {initializePlayback} from './playback'
+import {authenticateAccount} from './authentication'
 import {courseRouteKind,courseScreen} from './course-screen'
 import {ref,computed,watch,onBeforeUnmount,nextTick} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
@@ -11,7 +12,7 @@ import {useAuth} from './store'
 const route=useRoute(),router=useRouter(),auth=useAuth()
 const list=ref<any[]>([]),course=ref<any>(null),sessions=ref<any[]>([]),busy=ref(false),error=ref(''),query=ref(''),code=ref(''),result=ref<any>(null),grant=ref<any>(null),video=ref<HTMLVideoElement|null>(null),saved=ref(0),mobile=ref(false),page=ref(1),total=ref(0)
 const form=ref({username:'',password:''}),pw=ref({old_password:'',new_password:''})
-let timer:ReturnType<typeof setInterval>|undefined;let savedAt=0;let loadEpoch=0;let playbackBusy=false
+let timer:ReturnType<typeof setInterval>|undefined;let savedAt=0;let loadEpoch=0;let playbackBusy=false;let authSubmitting=false
 const path=computed(()=>route.path),isAuth=computed(()=>['/login','/register'].includes(path.value)),isLearn=computed(()=>courseRouteKind(path.value)==='player'),isMine=computed(()=>path.value==='/my-courses'),isDetail=computed(()=>courseRouteKind(path.value)==='detail'),title=computed(()=>isMine.value?'我的课程':path.value==='/courses'?'探索课程':'学习中心')
 const courseView=computed(()=>courseScreen(path.value,busy.value,!!course.value))
 const lesson=computed(()=>course.value?.lessons?.find((x:any)=>x.id===path.value.split('/')[3]))
@@ -47,7 +48,16 @@ async function load(){
  }catch(e){if(current())msg(e)}finally{if(current())busy.value=false}
 }
 watch(()=>route.fullPath,()=>{page.value=1;load()},{immediate:true})
-async function submitAuth(){if(busy.value)return;busy.value=true;error.value='';try{if(path.value==='/register')await post('/auth/register',form.value);auth.setUser(await post('/auth/login',form.value));await router.push(localTarget(route.query.next))}catch(e){msg(e)}finally{busy.value=false}}
+async function submitAuth(){
+ if(busy.value||authSubmitting)return
+ authSubmitting=true;busy.value=true;error.value=''
+ const requestedRoute=route.fullPath,target=localTarget(route.query.next),register=path.value==='/register'
+ try{
+  const user=await authenticateAccount(form.value,register)
+  auth.setUser(user)
+  if(route.fullPath===requestedRoute)await router.push(target)
+ }catch(e){msg(e)}finally{authSubmitting=false;busy.value=false}
+}
 async function redeem(){if(busy.value)return;busy.value=true;error.value='';try{result.value=await post('/redeem',{code:code.value});code.value='';ElMessage.success('课程兑换成功')}catch(e){if(e instanceof ApiError&&e.code==='ALREADY_REDEEMED_BY_YOU'){code.value='';ElMessage.info(e.message);await router.push('/my-courses')}else msg(e)}finally{busy.value=false}}
 async function begin(replace:boolean,epoch=loadEpoch){
  if(playbackBusy||epoch!==loadEpoch)return
@@ -85,7 +95,7 @@ onBeforeUnmount(()=>{loadEpoch++;stop()})
 <div v-if="error" role="alert" class="error-banner">{{error}}<button @click="load">重新加载</button></div>
 <div v-if="busy&&!isAuth&&courseView!=='loading'" class="loading" aria-live="polite">正在读取课程与权限…</div>
 <template v-if="isAuth">
-<section class="auth-layout"><div class="auth-story"><span class="eyebrow">弘文寰宇 · 数字学习空间</span><h1>把每一次学习，<br>变成下一步的底气。</h1><p>竞赛、表达与职业成长。<br>属于你的课程，在这里持续积累。</p><div class="abstract-books" aria-hidden="true"><div><span>学以致用</span></div><div><span>知行合一</span></div><div><span>不断生长</span></div></div></div><form class="auth-card" @submit.prevent="submitAuth"><span class="eyebrow">WELCOME TO HW LEARNING</span><h2>{{path==='/register'?'创建你的学习账号':'欢迎回到学习中心'}}</h2><p class="muted">{{path==='/register'?'注册后即可兑换已购买的课程':'登录，继续你的成长旅程'}}</p><label>用户名或邮箱<input v-model="form.username" required minlength="3" maxlength="160" autocomplete="username" placeholder="请输入用户名或邮箱"></label><label>密码<input v-model="form.password" required type="password" minlength="6" maxlength="128" :autocomplete="path==='/register'?'new-password':'current-password'" placeholder="至少 6 位字符"></label><button class="primary full" :disabled="busy">{{busy?'正在处理…':path==='/register'?'注册并登录':'登录学习中心'}}</button><p class="muted">{{path==='/register'?'已有账号？':'还没有账号？'}} <RouterLink :to="path==='/register'?'/login':'/register'">{{path==='/register'?'前往登录':'创建账号'}}</RouterLink></p><p class="small-note">请妥善保管账号与密码。当前暂不支持自助找回密码。</p></form></section>
+<section class="auth-layout"><div class="auth-story"><span class="eyebrow">弘文寰宇 · 数字学习空间</span><h1>把每一次学习，<br>变成下一步的底气。</h1><p>竞赛、表达与职业成长。<br>属于你的课程，在这里持续积累。</p><div class="abstract-books" aria-hidden="true"><div><span>学以致用</span></div><div><span>知行合一</span></div><div><span>不断生长</span></div></div></div><form class="auth-card" @submit.prevent="submitAuth"><span class="eyebrow">WELCOME TO HW LEARNING</span><h2>{{path==='/register'?'创建你的学习账号':'欢迎回到学习中心'}}</h2><p class="muted">{{path==='/register'?'注册后即可兑换已购买的课程':'登录，继续你的成长旅程'}}</p><label>用户名或邮箱<input v-model="form.username" :disabled="busy" required minlength="3" maxlength="160" autocomplete="username" placeholder="请输入用户名或邮箱"></label><label>密码<input v-model="form.password" :disabled="busy" required type="password" minlength="6" maxlength="128" :autocomplete="path==='/register'?'new-password':'current-password'" placeholder="至少 6 位字符"></label><button class="primary full" :disabled="busy">{{busy?'正在处理…':path==='/register'?'注册并登录':'登录学习中心'}}</button><p class="muted">{{path==='/register'?'已有账号？':'还没有账号？'}} <RouterLink :to="path==='/register'?'/login':'/register'">{{path==='/register'?'前往登录':'创建账号'}}</RouterLink></p><p class="small-note">请妥善保管账号与密码。当前暂不支持自助找回密码。</p></form></section>
 </template>
 <template v-else-if="courseView==='loading'"><section class="panel empty" role="status" aria-live="polite"><BookOpen :size="40"/><h1>{{isLearn?'正在准备播放页面':'正在加载课程'}}</h1><p>正在读取课程信息并核验学习权限，请稍候。</p></section></template>
 <template v-else-if="courseView==='unavailable'"><section class="panel empty"><BookOpen :size="40"/><h1>课程暂时无法打开</h1><p>{{error?'请根据上方提示重试，或联系课程运营人员。':'课程信息尚未成功加载，请重新加载。'}}</p><button class="primary" @click="load">重新加载课程</button><RouterLink to="/my-courses" class="text-button">返回我的课程</RouterLink></section></template>

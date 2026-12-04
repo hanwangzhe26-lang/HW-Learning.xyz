@@ -142,7 +142,20 @@ def csrf(req:Request,response:Response):
 @app.post(P+'/auth/register',status_code=201)
 def register(body:Credentials,req:Request,db:Db):
     rate(db,'register:'+getattr(req.state,'client_ip',req.client.host),10)
-    u=User(username=body.username.lower(),public_code='HW'+secrets.token_hex(5).upper(),password_hash=passwords.hash(body.password)); db.add(u); db.flush(); audit(db,req,'auth.register',u.id,actor=u.id); return user_data(db,u)
+    hashed=passwords.hash(body.password)
+    for attempt in range(3):
+        try:
+            with db.begin_nested():
+                u=User(username=body.username.lower(),public_code='HW'+secrets.token_hex(10).upper(),password_hash=hashed)
+                db.add(u);db.flush()
+        except IntegrityError as error:
+            constraint=getattr(getattr(error.orig,'diag',None),'constraint_name',None)
+            if constraint=='users_public_code_key':continue
+            if constraint=='users_username_key':fail('USERNAME_TAKEN','该账号已存在，请使用原账号登录或更换用户名',409)
+            raise
+        audit(db,req,'auth.register',u.id,actor=u.id)
+        return user_data(db,u)
+    fail('REGISTRATION_BUSY','暂时无法分配学员编号，请稍后重试',503)
 def verify_user_password(u,password):
     try:return passwords.verify(u.password_hash,password)
     except VerificationError:
