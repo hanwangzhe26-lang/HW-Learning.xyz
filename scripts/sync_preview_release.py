@@ -14,7 +14,7 @@ import sys
 import time
 import uuid
 
-TARGET = 'dff8e994284b30a291893fd7d13169c3bf63279a'
+TARGET = '75a7b7402cd3a6f441c3dde7560fdd9bc8c27126'
 PROJECT = 'hw-learning-preview'
 ROOT = Path(__file__).resolve().parents[1]
 
