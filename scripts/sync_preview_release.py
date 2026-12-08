@@ -64,6 +64,17 @@ def copy_deployment(source, destination):
             shutil.copyfile(p, target)
 
 
+def prepare_public_assets(release):
+    public = release / 'frontend/public'
+    if not public.is_dir():
+        raise RuntimeError('缺少前端公开资源目录，未构建。')
+    paths = [public, *public.rglob('*')]
+    if any(p.is_symlink() for p in paths):
+        raise RuntimeError('公开资源含符号链接，未修改权限。')
+    for p in paths:
+        p.chmod(0o755 if p.is_dir() else 0o644)
+
+
 def private_json(path, value):
     with path.open('x') as f:
         json.dump(value, f, ensure_ascii=False, indent=2)
@@ -108,6 +119,7 @@ def main():
     release.chmod(0o700)
     print('新版本目录：' + str(release), flush=True)
     copy_deployment(ROOT, release)
+    prepare_public_assets(release)
     rollback = {}
     for service in ('api', 'web'):
         tag = 'hw-learning-preview-' + service + ':rollback-' + stamp.lower()
@@ -136,6 +148,8 @@ def main():
         raise RuntimeError('API镜像内容不匹配，未启动新版本。')
     run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'sh', web_image, '-c',
          'grep -rl USERNAME_TAKEN /usr/share/nginx/html/assets >/dev/null'])
+    run(['docker', 'run', '--rm', '--network', 'none', '--user', 'nginx', '--entrypoint', 'sh', web_image, '-c',
+         'test -r /usr/share/nginx/html/brand/hongwen-logo.jpg && test -r /usr/share/nginx/html/brand/favicon.svg'])
     print('镜像内容核验通过。5/5 启动公网预览；请输入原ngrok Authtoken。', flush=True)
     r = subprocess.run([sys.executable, str(release / 'scripts/ngrok_preview.py'), '--domain', args.domain], cwd=release)
     if r.returncode:

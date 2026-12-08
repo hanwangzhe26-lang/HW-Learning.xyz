@@ -70,3 +70,26 @@ class SyncReleaseTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+class PublicAssetPermissionsTests(unittest.TestCase):
+    def test_restricted_public_assets_become_readable_but_secrets_stay_private(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            brand=root/'frontend/public/brand';brand.mkdir(parents=True)
+            logo=brand/'logo.jpg';logo.write_bytes(b'original-image-bytes')
+            secret=root/'.env.preview.json';secret.write_text('private');secret.chmod(0o600)
+            for p in [root/'frontend/public',brand]:p.chmod(0o700)
+            logo.chmod(0o600)
+            sync.prepare_public_assets(root)
+            self.assertEqual(brand.stat().st_mode&0o777,0o755)
+            self.assertEqual(logo.stat().st_mode&0o777,0o644)
+            self.assertEqual(logo.read_bytes(),b'original-image-bytes')
+            self.assertEqual(secret.stat().st_mode&0o777,0o600)
+
+    def test_public_symlink_is_rejected_before_permission_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);public=root/'frontend/public';public.mkdir(parents=True)
+            outside=root/'secret';outside.write_text('private');outside.chmod(0o600)
+            (public/'link').symlink_to(outside)
+            with self.assertRaises(RuntimeError):sync.prepare_public_assets(root)
+            self.assertEqual(outside.stat().st_mode&0o777,0o600)
