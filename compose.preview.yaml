@@ -30,7 +30,7 @@ services:
       MEDIA_ROOT: /data/private-media
       HW_ADMIN_USERNAME: ${PREVIEW_ADMIN_USERNAME:?Choose your own preview administrator}
       HW_ADMIN_PASSWORD: ${PREVIEW_ADMIN_PASSWORD:?Choose your own preview password}
-      HW_SEED_DEMO: "1"
+      HW_SEED_DEMO: "0"
       TRUSTED_PROXY_CIDRS: 172.30.242.0/24
       MAX_UPLOAD_BYTES: "52428800"
     volumes: [preview_media:/data/private-media]

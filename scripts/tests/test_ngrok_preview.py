@@ -32,6 +32,7 @@ class NgrokPreviewTests(unittest.TestCase):
         args, kwargs = run.call_args
         override = json.loads(kwargs['input'])['services']['api']['environment']
         self.assertEqual(override['APP_ENV'], 'preview')
+        self.assertEqual(override['HW_SEED_DEMO'], '0')
         self.assertEqual(override['APP_ORIGIN'], 'https://' + module.DEFAULT_DOMAIN)
         self.assertEqual(kwargs['env']['PREVIEW_ADMIN_PASSWORD'], config['PREVIEW_ADMIN_PASSWORD'])
         self.assertNotIn(config['PREVIEW_ADMIN_PASSWORD'], args[0])

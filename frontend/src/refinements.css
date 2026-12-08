@@ -18,7 +18,6 @@
 @media(max-width:480px){.feature-banner{min-height:0}.banner-copy{width:100%;padding:24px 22px 26px}.banner-copy h2{font-size:28px;line-height:1.42;margin:16px 0 12px;letter-spacing:0}.banner-copy p{max-width:none;font-size:13px;line-height:1.8;margin-bottom:18px}.banner-art{display:none}.banner-copy .tag{font-size:10px}.banner-copy .button{min-height:44px}.course-grid{gap:22px}.section-heading{align-items:center}.auth-card,.redeem-form{padding:25px 22px}}
 @media(max-width:760px){.compact-learning{min-height:0}.compact-learning .banner-copy{padding:22px 25px;width:100%}.compact-learning .banner-copy h2{font-size:25px;margin:12px 0 14px;line-height:1.4}.compact-learning .banner-copy p,.compact-learning .banner-art{display:none}.compact-learning .banner-copy .tag{font-size:11px}.compact-learning .banner-copy .button{min-height:42px}}
 
-.preview-notice{padding:10px 18px;text-align:center;background:#fff1d8;color:#624619;border-bottom:1px solid #e2c38e;font-size:14px;line-height:1.7}
 
 /* Keep each four-character spine inside its own card at every text scale. */
 .abstract-books{height:190px;padding:18px 12px 10px;gap:12px;overflow:visible;max-width:100%}
@@ -43,3 +42,9 @@
 .admin-form-actions .outline{flex:0 0 auto;min-height:46px}
 .admin-form-fields>label:first-child{margin-top:8px}
 @media(max-width:480px){.admin-edit-dialog .el-dialog__header{padding:16px 18px 12px}.admin-form-fields{padding:0 18px 16px}.admin-form-actions{padding:12px 18px calc(12px + env(safe-area-inset-bottom));gap:10px}}
+
+/* Business form guidance shares the same reading order on desktop and mobile. */
+.field-hint{display:block;margin-top:6px;color:#657568;font-size:12px;font-weight:400;line-height:1.7}
+.account-preview>div{min-width:0}.account-preview small{display:block;font-size:12px;color:#657568;margin-top:4px}
+.table-toolbar select{min-height:42px;max-width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit;font:inherit}
+@media(max-width:760px){.table-toolbar form{flex-wrap:wrap}.table-toolbar select{min-height:44px;font-size:16px}.field-hint{font-size:13px}}

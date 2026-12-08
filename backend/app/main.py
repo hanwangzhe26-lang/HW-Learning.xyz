@@ -16,6 +16,7 @@ from .models import *
 from .core import *
 from .schemas import *
 from .adapters import LocalPrivateVideoProvider
+from .admin_display import describe_records,code_list_statement
 from .chunk_uploads import ChunkUploads,CHUNK_BYTES,MAX_FILE_BYTES
 from pydantic import BaseModel,Field
 app=FastAPI(title='弘文寰宇 HW Learning',version='0.1.0',docs_url='/api/docs',openapi_url='/api/openapi.json')
@@ -438,7 +439,7 @@ def users(u:U,db:Db,p:int=Query(1,ge=1,le=10000),q:str=Query('',max_length=160))
     return result
 @app.get(P+'/admin/users/{uid}/entitlements')
 def user_entitlements(uid:str,u:U,db:Db):
-    permit(db,u,'operator','auditor'); return {'items':[serial(e) for e in db.scalars(select(Entitlement).where(Entitlement.user_id==uid))]}
+    permit(db,u,'operator','auditor'); return {'items':describe_records(db,[serial(e) for e in db.scalars(select(Entitlement).where(Entitlement.user_id==uid))])}
 @app.patch(P+'/admin/users/{uid}/status')
 def user_status(uid:str,body:StatusIn,req:Request,u:U,db:Db):
     permit(db,u,'operator')
@@ -466,7 +467,7 @@ def create_shop(body:ShopIn,req:Request,u:U,db:Db):
     permit(db,u,'operator'); shop=Shop(**body.model_dump(),mode='manual'); db.add(shop); db.flush(); audit(db,req,'shop.create',shop.id); return serial(shop)
 @app.get(P+'/admin/product-mappings')
 def mappings(u:U,db:Db,p:int=Query(1,ge=1,le=10000)):
-    permit(db,u,'operator','auditor'); return page(db,Mapping,p)
+    permit(db,u,'operator','auditor'); result=page(db,Mapping,p); describe_records(db,result['items']); return result
 @app.post(P+'/admin/product-mappings',status_code=201)
 def create_mapping(body:MappingIn,req:Request,u:U,db:Db):
     permit(db,u,'operator'); get(db,Course,body.course_id); shop=get(db,Shop,body.shop_id)
@@ -481,12 +482,17 @@ def patch_mapping(mid:str,body:MappingPatch,req:Request,u:U,db:Db):
 @app.get(P+'/admin/orders')
 def orders(u:U,db:Db,p:int=Query(1,ge=1,le=10000),q:str=Query('',max_length=160)):
     permit(db,u,'operator','auditor'); result=page(db,Order,p,q,Order.external_order_id)
-    for x in result['items']: x['items']=[serial(y) for y in db.scalars(select(OrderItem).where(OrderItem.order_id==x['id']))]
+    order_ids=[x['id'] for x in result['items']]
+    items=describe_records(db,[serial(y) for y in db.scalars(select(OrderItem).where(OrderItem.order_id.in_(order_ids)))]) if order_ids else []
+    grouped={}
+    for item in items: grouped.setdefault(item['order_id'],[]).append(item)
+    describe_records(db,result['items'])
+    for row in result['items']: row['items']=grouped.get(row['id'],[])
     return result
 @app.post(P+'/admin/orders',status_code=201)
 def create_order(body:OrderIn,req:Request,u:U,db:Db):
     permit(db,u,'operator')
-    if ENV in ('preview','lan') and body.source!='demo':fail('PREVIEW_ONLY','测试版只接受 demo 演示订单',422)
+    if ENV in ('preview','lan') and body.source!='demo':fail('PREVIEW_ONLY','订单来源与当前服务配置不一致，请刷新页面后重试',422)
     shop=get(db,Shop,body.shop_id)
     if shop.status!='active': fail('SHOP_DISABLED','店铺不可用',409)
     o=Order(shop_id=shop.id,external_order_id=body.external_order_id,source=body.source,amount=sum(i.amount for i in body.items)); db.add(o); db.flush()
@@ -522,7 +528,10 @@ def issue(iid:str,body:CodeIn,req:Request,u:U,db:Db):
     c=RedeemCode(order_item_id=i.id,course_id=i.course_id,code_hmac=code_hash(code),expires_at=now()+timedelta(days=body.days)); db.add(c); db.flush(); audit(db,req,'code.issue',c.id); return {**serial(c),'plaintext':code,'notice':'仅本次展示，请安全交付；人工模式不会自动发送'}
 @app.get(P+'/admin/redeem-codes')
 def codes(u:U,db:Db,p:int=Query(1,ge=1,le=10000),q:str=Query('',max_length=160)):
-    permit(db,u,'operator','auditor'); return page(db,RedeemCode,p,q,RedeemCode.status)
+    permit(db,u,'operator','auditor'); stmt=code_list_statement(q,now())
+    total=db.scalar(select(func.count()).select_from(stmt.subquery()))
+    rows=db.scalars(stmt.order_by(RedeemCode.created_at.desc()).offset((p-1)*20).limit(20))
+    return {'items':describe_records(db,[serial(x) for x in rows]),'total':total,'page':p,'page_size':20}
 @app.post(P+'/admin/redeem-codes/{cid}/void')
 def void(cid:str,body:Reason,req:Request,u:U,db:Db):
     permit(db,u,'operator'); c=get(db,RedeemCode,cid); get(db,OrderItem,c.order_item_id,True); c=db.scalar(select(RedeemCode).where(RedeemCode.id==cid).with_for_update().execution_options(populate_existing=True))
@@ -534,7 +543,7 @@ def entitlements(u:U,db:Db,p:int=Query(1,ge=1,le=10000),q:str=Query('',max_lengt
     stmt=select(Entitlement).join(User,User.id==Entitlement.user_id).join(Course,Course.id==Entitlement.course_id).join(OrderItem,OrderItem.id==Entitlement.order_item_id).join(Order,Order.id==OrderItem.order_id)
     if q: stmt=stmt.where(or_(User.username.ilike('%'+q+'%'),User.public_code.ilike('%'+q+'%'),Course.title.ilike('%'+q+'%'),Order.external_order_id.ilike('%'+q+'%')))
     total=db.scalar(select(func.count()).select_from(stmt.subquery())); rows=list(db.scalars(stmt.order_by(Entitlement.created_at.desc()).offset((p-1)*20).limit(20)))
-    return {'items':[{**serial(e),'public_code':get(db,User,e.user_id).public_code,'course_title':get(db,Course,e.course_id).title} for e in rows],'total':total,'page':p,'page_size':20}
+    return {'items':describe_records(db,[{**serial(e),'public_code':get(db,User,e.user_id).public_code} for e in rows]),'total':total,'page':p,'page_size':20}
 def revoke_ent(db,e,reason):
     e.status='revoked'; e.revoked_at=now(); e.reason=reason; db.execute(update(PlaySession).where(PlaySession.entitlement_id==e.id,PlaySession.status=='active').values(status='revoked',revoked_at=now()))
 @app.post(P+'/admin/entitlements/{eid}/revoke')

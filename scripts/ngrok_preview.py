@@ -76,7 +76,7 @@ def remove_tunnel():
 
 def compose(args, config, origin):
     override = json.dumps({'services': {'api': {'environment': {
-        'APP_ENV': 'preview', 'APP_ORIGIN': origin, 'PREVIEW_TEST_MEDIA_ONLY': '1'}}}})
+        'APP_ENV': 'preview', 'APP_ORIGIN': origin, 'PREVIEW_TEST_MEDIA_ONLY': '1', 'HW_SEED_DEMO': '0'}}}})
     command = ['docker', 'compose', '--project-name', 'hw-learning-preview',
                '-f', str(ROOT / 'compose.preview.yaml'), '-f', '-']
     result = subprocess.run(command + args, cwd=ROOT, input=override, text=True,
@@ -210,7 +210,7 @@ def main():
                     verify_public(opener, origin)
                     print('\n公网首页、接口和入口脚本检查通过：' + origin, flush=True)
                     print('后台：' + origin + '/admin')
-                    print('沿用原测试管理员；测试者使用普通学员账号。')
+                    print('沿用原管理员；学员使用各自注册的账号。')
                     print('首次浏览器访问可能需要点击 ngrok 的 Visit Site。')
                     print('可以关闭此终端，电脑和 Docker 仍需保持运行。')
                     print('停止：python3 scripts/ngrok_preview.py --stop')
