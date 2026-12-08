@@ -1,0 +1,156 @@
+"""Stage a separate reviewed preview checkout, back up, build and launch ngrok.
+Run from the original WSL checkout. Never reset it or replace its application files.
+"""
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+TARGET = 'dff8e994284b30a291893fd7d13169c3bf63279a'
+PROJECT = 'hw-learning-preview'
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(args, cwd=ROOT):
+    r = subprocess.run([str(x) for x in args], cwd=cwd, capture_output=True)
+    if r.returncode:
+        raise RuntimeError('命令失败：' + str(args[0]) + ' ' + str(args[1]) + '；后续操作已停止，原始输出未打印以避免泄露配置。')
+    return r.stdout
+
+
+def find_stack():
+    ids = run(['docker', 'ps', '-aq', '--filter', 'label=com.docker.compose.project=' + PROJECT]).decode().split()
+    if not ids:
+        raise RuntimeError('原预览容器不存在，请先用原ngrok启动器恢复原预览。')
+    found = {}
+    for item in json.loads(run(['docker', 'inspect', *ids])):
+        name = item['Config']['Labels'].get('com.docker.compose.service')
+        if name in ('db', 'api', 'web'):
+            if name in found:
+                raise RuntimeError('发现重复服务，未继续。')
+            found[name] = item
+    if set(found) != {'db', 'api', 'web'}:
+        raise RuntimeError('原db/api/web容器不完整，请先启动原有预览。')
+    return found
+
+
+def copy_deployment(source, destination):
+    # Intentionally preserve deployment-only overrides, not unreviewed application changes.
+    for name in ('compose.preview.yaml', '.dockerignore', '.env.preview.json', '.env'):
+        p = source / name
+        if not p.exists():
+            if name != '.env':
+                raise RuntimeError('缺少原部署文件：' + name)
+            continue
+        if p.is_symlink() or not p.is_file():
+            raise RuntimeError('部署文件类型异常：' + name)
+        shutil.copyfile(p, destination / name)
+        if name.startswith('.env'):
+            (destination / name).chmod(0o600)
+    for p in (source / 'infra').rglob('*'):
+        if p.is_symlink():
+            raise RuntimeError('部署目录含符号链接，未继续。')
+        if p.is_file():
+            target = destination / 'infra' / p.relative_to(source / 'infra')
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(p, target)
+
+
+def private_json(path, value):
+    with path.open('x') as f:
+        json.dump(value, f, ensure_ascii=False, indent=2)
+    path.chmod(0o600)
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--domain', default='capably-speckled-crowbar.ngrok-free.dev')
+    args = parser.parse_args()
+    if (ROOT / '.env.lan-preview.json').exists():
+        raise RuntimeError('仍有局域网入口，请先用原lan_preview.py --stop清理，再恢复原预览。')
+    if not (ROOT / '.env.preview.json').is_file():
+        raise RuntimeError('缺少原密码配置，未生成新密码。')
+    print('1/5 获取已验证的修复版本……', flush=True)
+    run(['git', 'fetch', 'origin', 'main'])
+    run(['git', 'cat-file', '-e', TARGET + '^{commit}'])
+    stack = find_stack()
+    if not stack['db']['State']['Running']:
+        run(['docker', 'start', stack['db']['Id']])
+    for _ in range(90):
+        r = subprocess.run(['docker', 'exec', stack['db']['Id'], 'pg_isready',
+                            '-h', '127.0.0.1', '-U', 'hwpreview', '-d', 'hwpreview'], capture_output=True)
+        if r.returncode == 0:
+            break
+        time.sleep(1)
+    else:
+        raise RuntimeError('原数据库未就绪，未执行同步。')
+    print('2/5 备份原代码、配置、数据库和媒体……', flush=True)
+    backup = ROOT / 'scripts/checkpoint_preview.py'
+    expected = run(['git', 'show', TARGET + ':scripts/checkpoint_preview.py'])
+    if not backup.is_file() or backup.read_bytes() != expected:
+        raise RuntimeError('本地备份工具与已验证版本不同，未执行或覆盖。')
+    result = subprocess.run([sys.executable, str(backup), 'backup'], cwd=ROOT)
+    if result.returncode:
+        raise RuntimeError('备份未完成，未同步应用源码或重建镜像。')
+    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:6]
+    release = ROOT.parent / ('HW-Learning-release-' + stamp)
+    print('3/5 在独立目录准备新版本，原目录保持原样……', flush=True)
+    run(['git', 'worktree', 'add', '--detach', str(release), TARGET])
+    release.chmod(0o700)
+    print('新版本目录：' + str(release), flush=True)
+    copy_deployment(ROOT, release)
+    rollback = {}
+    for service in ('api', 'web'):
+        tag = 'hw-learning-preview-' + service + ':rollback-' + stamp.lower()
+        run(['docker', 'tag', stack[service]['Image'], tag])
+        rollback[service] = {'image_id': stack[service]['Image'], 'tag': tag}
+    private_json(release / '.env.sync-release.json', {'commit': TARGET, 'original_root': str(ROOT), 'rollback_images': rollback})
+    helper = runpy.run_path(str(release / 'scripts/ngrok_preview.py'))
+    config = helper['load_configuration']()
+    origin = helper['origin_for'](args.domain)
+    print('4/5 重建api/web；构建完成前原容器继续保留……', flush=True)
+    helper['compose'](['build', 'api', 'web'], config, origin)
+    # Query the resolved image names without printing the interpolated secret environment.
+    override = json.dumps({'services': {'api': {'environment': {'APP_ORIGIN': origin}}}})
+    r = subprocess.run(['docker', 'compose', '--project-name', PROJECT, '-f', str(release / 'compose.preview.yaml'), '-f', '-', 'config', '--format', 'json'],
+                       input=override, text=True, capture_output=True, cwd=release,
+                       env={**os.environ, **config, 'APP_ORIGIN': origin})
+    if r.returncode:
+        raise RuntimeError('无法核验构建镜像配置，未启动新版本。')
+    services = json.loads(r.stdout)['services']
+    api_image = services['api'].get('image') or PROJECT + '-api'
+    web_image = services['web'].get('image') or PROJECT + '-web'
+    expected_hash = hashlib.sha256((release / 'backend/app/main.py').read_bytes()).hexdigest()
+    check = "import hashlib; print(hashlib.sha256(open('/app/backend/app/main.py','rb').read()).hexdigest())"
+    actual = run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'python', api_image, '-c', check]).decode().strip()
+    if actual != expected_hash:
+        raise RuntimeError('API镜像内容不匹配，未启动新版本。')
+    run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'sh', web_image, '-c',
+         'grep -rl USERNAME_TAKEN /usr/share/nginx/html/assets >/dev/null'])
+    print('镜像内容核验通过。5/5 启动公网预览；请输入原ngrok Authtoken。', flush=True)
+    r = subprocess.run([sys.executable, str(release / 'scripts/ngrok_preview.py'), '--domain', args.domain], cwd=release)
+    if r.returncode:
+        raise RuntimeError('新版本公网检查未成功；目录与回退镜像已保留，未宣称部署成功。')
+    print('当前预览使用修复版本：' + TARGET, flush=True)
+    print('停止命令：python3 ' + str(release / 'scripts/ngrok_preview.py') + ' --stop')
+    print('原工作目录、本地改动、数据库和媒体卷均保留。')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except KeyboardInterrupt:
+        print('同步已中断；未宣称公网更新成功。', file=sys.stderr)
+        sys.exit(1)
+    except Exception as error:
+        print(str(error) if isinstance(error, RuntimeError) else '同步失败：' + type(error).__name__, file=sys.stderr)
+        sys.exit(1)
