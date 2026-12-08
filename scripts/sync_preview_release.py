@@ -14,7 +14,7 @@ import sys
 import time
 import uuid
 
-TARGET = 'a53e24d9fe74d63c440a16826540b1d6ee753526'
+TARGET = '3bcb7e13ab4d1c297749d004d4039b433c4eb422'
 PROJECT = 'hw-learning-preview'
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -120,6 +120,8 @@ def main():
     print('新版本目录：' + str(release), flush=True)
     copy_deployment(ROOT, release)
     prepare_public_assets(release)
+    # Retain the current updater in the release so rerunning it cannot select an older bundled target.
+    shutil.copyfile(Path(__file__), release / 'scripts/sync_preview_release.py')
     rollback = {}
     for service in ('api', 'web'):
         tag = 'hw-learning-preview-' + service + ':rollback-' + stamp.lower()
@@ -150,6 +152,8 @@ def main():
          'grep -rl USERNAME_TAKEN /usr/share/nginx/html/assets >/dev/null'])
     run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'sh', web_image, '-c',
          'grep -rl prelaunch-2026-12-08 /usr/share/nginx/html/assets >/dev/null'])
+    run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'sh', web_image, '-c',
+         'grep -rl automatic-30s /usr/share/nginx/html/assets >/dev/null'])
     run(['docker', 'run', '--rm', '--network', 'none', '--user', 'nginx', '--entrypoint', 'sh', web_image, '-c',
          'test -r /usr/share/nginx/html/brand/hongwen-logo.jpg && test -r /usr/share/nginx/html/brand/favicon.svg'])
     print('镜像内容核验通过。5/5 启动公网预览；请输入原ngrok Authtoken。', flush=True)
