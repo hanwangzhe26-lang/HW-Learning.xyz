@@ -33,7 +33,7 @@ export async function api(path:string,options:RequestInit={}) {
   const headers:Record<string,string>={...(options.headers as Record<string,string>||{})}
   if(options.body && !(options.body instanceof FormData))headers['Content-Type']='application/json'
   if(write)headers['X-CSRF-Token']=await csrfToken()
-  try{return await request('/api/v1'+path,{...options,method,headers})}
+  try{return await request('/api/v1'+path,{...options,cache:write?options.cache:'no-store',method,headers})}
   catch(e){
     // This rejection occurs in middleware before the business operation. Never retry other write failures.
     if(write&&e instanceof ApiError&&e.code==='CSRF_REJECTED'){

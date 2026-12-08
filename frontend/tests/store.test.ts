@@ -9,3 +9,9 @@ describe('authentication state races',()=>{
  it('shares in-flight identity checks',async()=>{const s=useAuth();let resolve!:(v:any)=>void;mocks.api.mockReturnValue(new Promise(r=>{resolve=r}));const a=s.load(),b=s.load();expect(mocks.api).toHaveBeenCalledTimes(1);resolve({id:'current'});await Promise.all([a,b]);expect(s.user.id).toBe('current')})
  it('cannot restore stale account data after logout',async()=>{const s=useAuth();let resolve!:(v:any)=>void;mocks.api.mockReturnValue(new Promise(r=>{resolve=r}));const pending=s.load();await s.logout();resolve({id:'old-account'});await pending;expect(s.user).toBeNull()})
 })
+
+ it('clears a cached identity only when the server confirms the account is disabled',async()=>{
+  const s=useAuth();s.user={id:'existing'}
+  const error:any=new (await import('../src/api')).ApiError(403);error.code='ACCOUNT_DISABLED'
+  mocks.api.mockRejectedValueOnce(error);await s.load();expect(s.user).toBeNull();expect(s.ready).toBe(true)
+ })

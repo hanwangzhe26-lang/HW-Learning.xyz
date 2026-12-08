@@ -12,7 +12,7 @@ export const useAuth=defineStore('auth',()=>{
       try{const value=await api('/auth/me');if(current===generation){user.value=value;ready.value=true}}
       catch(e){
         if(current!==generation)return
-        if(e instanceof ApiError&&e.status===401){user.value=null;ready.value=true;return}
+        if(e instanceof ApiError&&(e.status===401||e.code==='ACCOUNT_DISABLED')){user.value=null;ready.value=true;return}
         throw e
       }
     })().finally(()=>{pending=null})

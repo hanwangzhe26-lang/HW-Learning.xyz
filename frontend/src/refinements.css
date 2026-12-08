@@ -48,3 +48,6 @@
 .account-preview>div{min-width:0}.account-preview small{display:block;font-size:12px;color:#657568;margin-top:4px}
 .table-toolbar select{min-height:42px;max-width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit;font:inherit}
 @media(max-width:760px){.table-toolbar form{flex-wrap:wrap}.table-toolbar select{min-height:44px;font-size:16px}.field-hint{font-size:13px}}
+
+.content-sync-bar{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px;color:#68786c;font-size:12px;line-height:1.7}.content-sync-bar .text-button{font-size:13px;min-height:36px}.content-update-notice{padding:12px 16px;border:1px solid #d2dfd2;border-radius:8px;background:#eef4ed;color:#315342;line-height:1.8}
+@media(max-width:760px){.content-sync-bar{justify-content:space-between}.content-sync-bar .text-button{min-height:44px}.content-update-notice{font-size:14px}}

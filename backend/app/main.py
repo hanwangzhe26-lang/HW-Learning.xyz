@@ -17,6 +17,7 @@ from .core import *
 from .schemas import *
 from .adapters import LocalPrivateVideoProvider
 from .admin_display import describe_records,code_list_statement
+from .content_revision import media_revision
 from .chunk_uploads import ChunkUploads,CHUNK_BYTES,MAX_FILE_BYTES
 from pydantic import BaseModel,Field
 app=FastAPI(title='弘文寰宇 HW Learning',version='0.1.0',docs_url='/api/docs',openapi_url='/api/openapi.json')
@@ -210,7 +211,7 @@ def lesson_access(db,u,lid):
     return l,c,ent,a
 
 def course_data(db,c):
-    return {**serial(c),'lessons':[{'id':x.id,'title':x.title,'sort_order':x.sort_order,'duration':x.duration} for x in db.scalars(select(Lesson).where(Lesson.course_id==c.id,Lesson.status=='active').order_by(Lesson.sort_order))]}
+    return {**serial(c),'lessons':[{'id':x.id,'title':x.title,'sort_order':x.sort_order,'duration':x.duration,'media_revision':media_revision(x.id,x.asset_id)} for x in db.scalars(select(Lesson).where(Lesson.course_id==c.id,Lesson.status=='active').order_by(Lesson.sort_order))]}
 @app.get(P+'/courses')
 def courses(db:Db,p:int=Query(1,ge=1,le=10000),q:str=Query('',max_length=160)):
     stmt=select(Course).where(Course.status=='published',Course.title.ilike('%'+q+'%'))
@@ -246,7 +247,7 @@ def redeem(body:RedeemIn,req:Request,u:U,db:Db):
     e=Entitlement(user_id=u.id,course_id=code.course_id,order_item_id=item.id,redeem_code_id=code.id); db.add(e); db.flush(); audit(db,req,'code.redeem',code.id); return {'course_id':e.course_id,'entitlement_id':e.id}
 @app.post(P+'/lessons/{lid}/play-sessions')
 def play(lid:str,body:PlayIn,req:Request,u:U,db:Db):
-    lock_user_session(db,req,u); l,c,e,a=lesson_access(db,u,lid)
+    lock_user_session(db,req,u); get(db,Lesson,lid,True); l,c,e,a=lesson_access(db,u,lid)
     old=list(db.scalars(select(PlaySession).where(PlaySession.user_id==u.id,PlaySession.status=='active',PlaySession.expires_at>now())))
     if old and not body.replace_existing: fail('PLAY_CONFLICT','已有播放会话，请确认结束旧会话后继续',409)
     # Lock the entitlement: a refund either precedes this check or revokes the newly committed session.
@@ -254,7 +255,7 @@ def play(lid:str,body:PlayIn,req:Request,u:U,db:Db):
     if e.status!='active': fail('NO_ENTITLEMENT','课程权益已失效',403)
     for s in old: s.status='revoked'; s.revoked_at=now()
     s=PlaySession(user_id=u.id,auth_session_id=req.state.session.id,entitlement_id=e.id,lesson_id=l.id,token_hash=digest(secrets.token_urlsafe(32)),expires_at=now()+timedelta(seconds=120)); db.add(s); db.flush(); audit(db,req,'play.create',s.id)
-    return {'session_id':s.id,'media_url':provider.create_playback_grant(s.id),'expires_at':s.expires_at,'watermark':u.public_code+' · '+s.id[:8]}
+    return {'session_id':s.id,'media_url':provider.create_playback_grant(s.id),'expires_at':s.expires_at,'watermark':u.public_code+' · '+s.id[:8],'media_revision':media_revision(l.id,l.asset_id)}
 def check_play(db,u,auth_id,sid):
     s=get(db,PlaySession,sid)
     if s.user_id!=u.id or s.auth_session_id!=auth_id: fail('FORBIDDEN','播放会话不属于当前登录账号',403)
@@ -349,6 +350,8 @@ def create_lesson(cid:str,body:LessonIn,req:Request,u:U,db:Db):
 def patch_lesson(lid:str,body:LessonPatch,req:Request,u:U,db:Db):
     permit(db,u,'asset_manager'); l=get(db,Lesson,lid,True); data=body.model_dump(exclude_unset=True,exclude_none=True)
     if data.get('asset_id'): get(db,VideoAsset,data['asset_id'])
+    if ('asset_id' in data and data['asset_id']!=l.asset_id) or data.get('status')=='archived':
+        db.execute(update(PlaySession).where(PlaySession.lesson_id==lid,PlaySession.status=='active').values(status='revoked',revoked_at=now()))
     for k,v in data.items(): setattr(l,k,v)
     audit(db,req,'lesson.update',l.id); return serial(l)
 @app.get(P+'/admin/assets')

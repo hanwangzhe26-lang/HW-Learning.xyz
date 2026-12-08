@@ -3,7 +3,8 @@ import BrandLogo from './BrandLogo.vue'
 import {initializePlayback} from './playback'
 import {authenticateAccount} from './authentication'
 import {courseRouteKind,courseScreen} from './course-screen'
-import {ref,computed,watch,onBeforeUnmount,nextTick} from 'vue'
+import {ref,computed,watch,onMounted,onBeforeUnmount,nextTick} from 'vue'
+import {isContentPath,needsAccount,readContent,playerUpdate,startContentSync} from './content-sync'
 import {useRoute,useRouter} from 'vue-router'
 import {BookOpen,Ticket,LayoutGrid,UserRound,ArrowUpRight,Play,ShieldCheck,Clock,Check,LogOut,GraduationCap,Menu,X} from 'lucide-vue-next'
 import {ElMessage,ElMessageBox} from 'element-plus'
@@ -13,6 +14,9 @@ const route=useRoute(),router=useRouter(),auth=useAuth()
 const list=ref<any[]>([]),course=ref<any>(null),sessions=ref<any[]>([]),busy=ref(false),error=ref(''),query=ref(''),code=ref(''),result=ref<any>(null),grant=ref<any>(null),video=ref<HTMLVideoElement|null>(null),saved=ref(0),mobile=ref(false),page=ref(1),total=ref(0)
 const form=ref({username:'',password:''}),pw=ref({old_password:'',new_password:''})
 let timer:ReturnType<typeof setInterval>|undefined;let savedAt=0;let loadEpoch=0;let playbackBusy=false;let authSubmitting=false
+const refreshing=ref(false),lastSynced=ref<number|null>(null),syncError=ref(''),contentNotice=ref('')
+let liveSync:ReturnType<typeof startContentSync>|undefined,listQuery='',readError=''
+const syncTime=computed(()=>lastSynced.value?new Date(lastSynced.value).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'')
 const path=computed(()=>route.path),isAuth=computed(()=>['/login','/register'].includes(path.value)),isLearn=computed(()=>courseRouteKind(path.value)==='player'),isMine=computed(()=>path.value==='/my-courses'),isDetail=computed(()=>courseRouteKind(path.value)==='detail'),title=computed(()=>isMine.value?'我的课程':path.value==='/courses'?'探索课程':'学习中心')
 const courseView=computed(()=>courseScreen(path.value,busy.value,!!course.value))
 const lesson=computed(()=>course.value?.lessons?.find((x:any)=>x.id===path.value.split('/')[3]))
@@ -20,33 +24,81 @@ const completion=(c:any)=>{if(!c.lessons?.length)return 0;return Math.round(100*
 function closeNavigation(event:MouseEvent){if((event.target as Element).closest('a'))mobile.value=false}
 function msg(e:any){error.value=e.message+(e.requestId?' · 请求 '+e.requestId.slice(0,8):'')}
 async function logout(){try{await auth.logout();router.push('/login')}catch(e){msg(e)}}
-async function stop(){if(timer)clearInterval(timer);timer=undefined;const old=grant.value;grant.value=null;if(old)try{await post('/play-sessions/'+old.session_id+'/end')}catch{}}
+async function stop(){
+ if(timer)clearInterval(timer);timer=undefined
+ const old=grant.value;grant.value=null;video.value?.pause()
+ if(old)try{await post('/play-sessions/'+old.session_id+'/end')}catch{}
+}
+function applyList(data:any){list.value=data.items;total.value=data.total;page.value=data.page}
+function playerNotice(action:string){return action==='video-changed'?'本课时视频已更新，请重新开始播放。':action==='lesson-unavailable'?'当前课时已调整，请从最新课程目录选择课时。':action==='no-access'?'当前账号的学习权限已变更，请返回我的课程核对。':''}
 async function load(){
- const epoch=++loadEpoch,requestedPath=route.path
+ const epoch=++loadEpoch,requestedPath=route.path,requestedPage=page.value,requestedQuery=query.value
  const current=()=>epoch===loadEpoch&&requestedPath===route.path
- error.value='';result.value=null;course.value=null;busy.value=true;mobile.value=false
+ error.value='';readError='';syncError.value='';contentNotice.value='';result.value=null;course.value=null;list.value=[];sessions.value=[];lastSynced.value=null;refreshing.value=false;busy.value=true;mobile.value=false
  await stop();if(!current())return
  try{
   if(!auth.ready)await auth.load()
   if(!current())return
-  const needsAuth=requestedPath==='/my-courses'||requestedPath.startsWith('/learn/')||['/redeem','/account'].includes(requestedPath)
-  if(needsAuth&&!auth.user){router.replace('/login?next='+encodeURIComponent(requestedPath));return}
-  if(requestedPath==='/'||requestedPath==='/courses'||requestedPath==='/my-courses'){
-    const d=await api(requestedPath==='/my-courses'?'/me/courses':'/courses?p='+page.value+'&q='+encodeURIComponent(query.value))
-    if(current()){list.value=d.items;total.value=d.total}
-  }else if(courseRouteKind(requestedPath)==='detail'){
-    const c=await api('/courses/'+requestedPath.split('/')[2])
-    if(auth.user){const mine=await api('/me/courses');c.owned=mine.items.some((x:any)=>x.id===c.id)}
-    if(current())course.value=c
-  }else if(requestedPath==='/account'){
-    const rows=await api('/auth/sessions');if(current())sessions.value=rows
-  }else if(courseRouteKind(requestedPath)==='player'){
-    const c=await api('/courses/'+requestedPath.split('/')[2]);if(!current())return
-    if(!c.lessons.some((x:any)=>x.id===requestedPath.split('/')[3]))throw new Error('课时不属于当前课程')
-    course.value=c;await begin(false,epoch)
+  if(needsAccount(requestedPath)&&!auth.user){router.replace('/login?next='+encodeURIComponent(requestedPath));return}
+  const userId=auth.user?.id
+  const data=await readContent(requestedPath,userId,requestedPage,requestedQuery,api)
+  if(!current()||userId!==auth.user?.id)return
+  if(data.kind==='list'){applyList(data);listQuery=requestedQuery}
+  else if(data.kind==='account')sessions.value=data.sessions
+  else if(data.kind==='course'){
+   course.value=data.course
+   if(courseRouteKind(requestedPath)==='player'){
+    const action=playerUpdate(null,data.course,requestedPath.split('/')[3],null)
+    if(action==='preserve')await begin(false,epoch)
+    else contentNotice.value=playerNotice(action)
+   }
   }
- }catch(e){if(current())msg(e)}finally{if(current())busy.value=false}
+  if(current())lastSynced.value=Date.now()
+ }catch(e){if(current()){msg(e);readError=error.value}}finally{if(current())busy.value=false}
 }
+async function refreshPage(){
+ if(busy.value||isAuth.value)return
+ const epoch=loadEpoch,requestedPath=route.path,requestedPage=page.value,requestedQuery=listQuery
+ const current=()=>epoch===loadEpoch&&requestedPath===route.path
+ refreshing.value=true
+ try{
+  const previousUserId=auth.user?.id
+  await auth.load()
+  if(!current())return
+  const userId=auth.user?.id
+  if(previousUserId!==userId){
+   const ending=stop();course.value=null;list.value=[];sessions.value=[];result.value=null;code.value='';pw.value={old_password:'',new_password:''};lastSynced.value=null
+   await ending;if(!current())return
+  }
+  if(needsAccount(requestedPath)&&!auth.user){router.replace('/login?next='+encodeURIComponent(requestedPath));return}
+  const data=await readContent(requestedPath,userId,requestedPage,requestedQuery,api)
+  if(!current()||userId!==auth.user?.id)return
+  if(data.kind==='list')applyList(data)
+  else if(data.kind==='account')sessions.value=data.sessions
+  else if(data.kind==='course'){
+   const action=courseRouteKind(requestedPath)==='player'?playerUpdate(course.value,data.course,requestedPath.split('/')[3],grant.value):'preserve'
+   if(action!=='preserve'){
+    const ending=stop();course.value=data.course;contentNotice.value=playerNotice(action)
+    await ending;if(!current())return
+   }else{course.value=data.course;contentNotice.value=''}
+  }
+  if(error.value===readError)error.value=''
+  readError='';syncError.value='';lastSynced.value=Date.now()
+ }catch(e){
+  if(!current())return
+  if(e instanceof ApiError&&[401,403,404].includes(e.status)){
+   const ending=stop();course.value=null;list.value=[];sessions.value=[];result.value=null
+   if(e.status===401||e.code==='ACCOUNT_DISABLED'){
+    auth.setUser(null)
+    if(needsAccount(requestedPath))router.replace('/login?next='+encodeURIComponent(requestedPath))
+   }
+   await ending;if(!current())return
+  }
+  syncError.value='暂未获取最新内容：'+(e instanceof Error?e.message:'请检查网络后重试')
+ }finally{if(current())refreshing.value=false}
+}
+function refreshNow(){return liveSync?.request()}
+onMounted(()=>{liveSync=startContentSync({run:refreshPage,canRefresh:()=>!busy.value&&isContentPath(route.path),onError:e=>{syncError.value=e instanceof Error?e.message:'内容更新失败，请重试'},window,document,visible:()=>document.visibilityState!=='hidden'})})
 watch(()=>route.fullPath,()=>{page.value=1;load()},{immediate:true})
 async function submitAuth(){
  if(busy.value||authSubmitting)return
@@ -72,7 +124,7 @@ async function begin(replace:boolean,epoch=loadEpoch){
   timer=setInterval(async()=>{
     if(!current()||grant.value?.session_id!==sessionId)return
     try{await post('/play-sessions/'+sessionId+'/heartbeat')}
-    catch(e){if(current()&&grant.value?.session_id===sessionId){video.value?.pause();grant.value=null;if(timer)clearInterval(timer);msg(e)}}
+    catch(e){if(current()&&grant.value?.session_id===sessionId){grant.value=null;video.value?.pause();if(timer)clearInterval(timer);msg(e);void liveSync?.request()}}
   },30000)
  }catch(e){
   if(!current())return
@@ -81,17 +133,29 @@ async function begin(replace:boolean,epoch=loadEpoch){
   }else msg(e)
  }finally{playbackBusy=false}
 }
-async function progress(force=false){const v=video.value;if(!v||!lesson.value||!grant.value)return;if(!force&&Date.now()-savedAt<5000)return;savedAt=Date.now();try{await api('/lessons/'+lesson.value.id+'/progress',{method:'PUT',body:JSON.stringify({position_seconds:Math.floor(v.currentTime)})});saved.value=Math.floor(v.currentTime)}catch(e){v.pause();msg(e)}}
-function metadata(){if(video.value)video.value.currentTime=saved.value}
+async function progress(force=false,event?:Event){
+ const v=video.value,l=lesson.value,g=grant.value,epoch=loadEpoch
+ if(!v||!l||!g||(event&&event.target!==v))return
+ if(!force&&Date.now()-savedAt<5000)return
+ savedAt=Date.now();const position=Math.floor(v.currentTime)
+ const current=()=>epoch===loadEpoch&&lesson.value?.id===l.id&&grant.value?.session_id===g.session_id
+ try{const data=await api('/lessons/'+l.id+'/progress',{method:'PUT',body:JSON.stringify({position_seconds:position})});if(current())saved.value=data.position_seconds??position}
+ catch(e){if(current()){v.pause();msg(e)}}
+}
+function metadata(event:Event){const v=event.target as HTMLVideoElement;if(v!==video.value||!grant.value)return;v.currentTime=Number.isFinite(v.duration)?Math.min(saved.value,v.duration):saved.value}
+function mediaError(event:Event){if(event.target!==video.value||!grant.value)return;error.value='视频暂时无法加载，请刷新页面后重试，或联系课程客服';void liveSync?.request()}
 function learn(c:any){if(c.lessons?.length)router.push('/learn/'+c.id+'/'+c.lessons[0].id);else error.value='这门课程暂时没有可学习的课时，请联系课程运营人员'}
 async function changePassword(){if(busy.value)return;busy.value=true;try{await post('/auth/password/change',pw.value);auth.setUser(null);ElMessage.success('密码已更新，请重新登录');router.push('/login')}catch(e){msg(e)}finally{busy.value=false}}
 async function others(){try{await post('/auth/sessions/revoke-others');sessions.value=await api('/auth/sessions');ElMessage.success('其他登录会话已退出')}catch(e){msg(e)}}
-onBeforeUnmount(()=>{loadEpoch++;stop()})
+onBeforeUnmount(()=>{loadEpoch++;liveSync?.dispose();void stop()})
 </script>
 <template>
 <div class="student-shell" @keydown.esc="mobile=false">
 <header class="topbar"><RouterLink to="/" class="brand"><BrandLogo/></RouterLink><nav id="student-navigation" :class="{open:mobile}" @keydown.esc="mobile=false" @click="closeNavigation"><RouterLink to="/my-courses"><LayoutGrid :size="17"/>我的课程</RouterLink><RouterLink to="/courses"><BookOpen :size="17"/>探索课程</RouterLink><RouterLink to="/redeem"><Ticket :size="17"/>课程兑换</RouterLink></nav><div class="userbar"><RouterLink v-if="auth.user?.roles.length" to="/admin" class="admin-link">运营后台</RouterLink><RouterLink v-if="auth.user" to="/account" class="avatar-link"><span class="avatar">{{auth.user.username[0].toUpperCase()}}</span><span class="username">{{auth.user.public_code}}</span></RouterLink><RouterLink v-else to="/login" class="button small">登录 / 注册</RouterLink><button class="icon-button mobile-toggle" :aria-expanded="mobile" aria-controls="student-navigation" aria-label="切换导航" @click="mobile=!mobile"><Menu/></button></div></header>
 <main :class="['student-main',{'auth-main':isAuth}]">
+<div v-if="!isAuth&&isContentPath(path)" class="content-sync-bar" data-content-sync="automatic-30s"><span>{{refreshing?'正在检查内容更新…':lastSynced?'内容更新于 '+syncTime:'课程内容与账号信息'}}</span><button type="button" class="text-button" :disabled="busy||refreshing" @click="refreshNow">{{refreshing?'更新中…':'刷新内容'}}</button></div>
+<div v-if="syncError" role="alert" class="error-banner">{{syncError}}<button type="button" :disabled="busy||refreshing" @click="refreshNow">重试更新</button></div>
+<p v-if="contentNotice" class="content-update-notice" role="status">{{contentNotice}}</p>
 <div v-if="error" role="alert" class="error-banner">{{error}}<button @click="load">重新加载</button></div>
 <div v-if="busy&&!isAuth&&courseView!=='loading'" class="loading" aria-live="polite">正在加载课程…</div>
 <template v-if="isAuth">
@@ -110,7 +174,7 @@ onBeforeUnmount(()=>{loadEpoch++;stop()})
 </template>
 <template v-else-if="courseView==='detail'&&course"><div class="breadcrumb"><RouterLink to="/courses">探索课程</RouterLink> / 课程详情</div><section class="detail-hero"><div><span class="eyebrow">HW LEARNING / {{course.code}}</span><h1>{{course.title}}</h1><p>{{course.description}}</p><p class="muted">{{course.lessons.length}} 课时 · 个人学习</p><button v-if="course.owned" class="primary" @click="learn(course)">开始学习</button><RouterLink v-else to="/redeem" class="button primary">兑换开通课程</RouterLink></div><div class="detail-illustration"><GraduationCap :size="110" :stroke-width=".8"/><span>{{course.owned?'已开通学习权限':'使用兑换码开通课程'}}</span></div></section><section class="panel"><h2>课程目录</h2><div v-for="(l,i) in course.lessons" :key="l.id" class="lesson-row"><span class="lesson-num">{{String(i+1).padStart(2,'0')}}</span><strong>{{l.title}}</strong><span class="muted">{{Math.ceil(l.duration/60)}} 分钟</span><button v-if="course.owned" class="text-button" @click="router.push('/learn/'+course.id+'/'+l.id)">学习</button><ShieldCheck v-else :size="18"/></div><p v-if="!course.lessons.length" class="muted">课时正在准备中</p></section></template>
 <template v-else-if="path==='/redeem'"><div class="redeem-layout"><section class="redeem-intro"><span class="eyebrow">UNLOCK YOUR NEXT CHAPTER</span><h1>下一段成长，<br>从这里开启。</h1><p>你已经迈出重要的一步。<br>用一枚兑换码，把新的能力带进学习日常。</p><div class="redeem-tile"><Ticket :size="70" :stroke-width="1"/><span>一人一码 · 个人学习</span></div></section><form class="panel redeem-form" @submit.prevent="redeem"><span class="tag">课程授权</span><h2>兑换我的课程</h2><p class="muted">输入购买后由购买渠道提供的课程兑换码。</p><label>当前账号<div class="account-preview"><span class="avatar">{{auth.user?.username[0]}}</span><div><strong>{{auth.user?.username}}</strong><small>学员编号 {{auth.user?.public_code}}</small></div></div></label><label>课程兑换码<input v-model="code" required minlength="10" maxlength="160" placeholder="HW-XXXXX-XXXXX-…" autocomplete="off"></label><p class="small-note">兑换后将绑定当前账号。请确认账号后再操作。</p><button class="primary full" :disabled="busy">{{busy?'核验中…':'确认兑换'}}</button><div v-if="result" role="status" class="success-box"><Check :size="20"/>兑换成功！<RouterLink :to="'/courses/'+result.course_id">查看课程</RouterLink></div><div class="form-help"><h4>找不到兑换码？</h4><p>请联系购买渠道的客服或课程运营人员获取兑换码。</p></div></form></div></template>
-<template v-else-if="courseView==='player'&&course"><div class="breadcrumb"><RouterLink to="/my-courses">我的课程</RouterLink> / {{course.title}}</div><div class="learn-heading"><h1>{{lesson?.title}}</h1><span class="tag">个人学习</span></div><div class="learn-layout"><section><div class="video-wrap"><video v-if="grant" ref="video" :src="grant.media_url" controls playsinline controlslist="nodownload" @loadedmetadata="metadata" @timeupdate="progress(false)" @pause="progress(true)" @ended="progress(true)" @error="error='视频暂时无法加载，请刷新页面后重试，或联系课程客服'"/><div v-else class="video-empty"><ShieldCheck :size="45"/><p>播放前将核验当前账号的学习权限</p><button class="primary" @click="begin(false)">开始播放</button></div><span v-if="grant" class="watermark">{{grant.watermark}}</span></div><div class="play-notes"><span><Check :size="16"/>已保存进度： {{saved}} 秒</span><span>课程仅限当前账号学习</span></div><div class="panel"><h3>学以致用，让每一次进步可见。</h3><p class="muted">{{course.description}}</p><p class="small-note">请合理安排学习时间。如遇播放问题，请联系课程运营人员。</p></div></section><aside class="panel chapter-list"><h3>课程目录 <span>{{course.lessons.length}} 课时</span></h3><button v-for="(l,i) in course.lessons" :key="l.id" :class="{selected:l.id===lesson?.id}" @click="router.push('/learn/'+course.id+'/'+l.id)"><span>{{String(i+1).padStart(2,'0')}}</span><div>{{l.title}}<small>{{Math.ceil(l.duration/60)}} 分钟</small></div><Play :size="14"/></button></aside></div></template>
+<template v-else-if="courseView==='player'&&course"><div class="breadcrumb"><RouterLink to="/my-courses">我的课程</RouterLink> / {{course.title}}</div><div class="learn-heading"><h1>{{lesson?.title||'课时已调整'}}</h1><span class="tag">个人学习</span></div><div class="learn-layout"><section><div class="video-wrap"><video v-if="grant" ref="video" :src="grant.media_url" controls playsinline controlslist="nodownload" @loadedmetadata="metadata" @timeupdate="progress(false,$event)" @pause="progress(true,$event)" @ended="progress(true,$event)" @error="mediaError"/><div v-else class="video-empty"><ShieldCheck :size="45"/><p>{{!lesson?'请从最新课程目录选择课时。':course.owned===false?'当前账号暂无本课程的学习权限。':'播放前将核验当前账号的学习权限'}}</p><button v-if="lesson&&course.owned!==false" class="primary" @click="begin(false)">开始播放</button><RouterLink v-else :to="!lesson?'/courses/'+course.id:'/my-courses'" class="button primary">{{!lesson?'查看最新课程目录':'返回我的课程'}}</RouterLink></div><span v-if="grant" class="watermark">{{grant.watermark}}</span></div><div class="play-notes"><span><Check :size="16"/>已保存进度： {{saved}} 秒</span><span>课程仅限当前账号学习</span></div><div class="panel"><h3>学以致用，让每一次进步可见。</h3><p class="muted">{{course.description}}</p><p class="small-note">请合理安排学习时间。如遇播放问题，请联系课程运营人员。</p></div></section><aside class="panel chapter-list"><h3>课程目录 <span>{{course.lessons.length}} 课时</span></h3><button v-for="(l,i) in course.lessons" :key="l.id" :class="{selected:l.id===lesson?.id}" @click="router.push('/learn/'+course.id+'/'+l.id)"><span>{{String(i+1).padStart(2,'0')}}</span><div>{{l.title}}<small>{{Math.ceil(l.duration/60)}} 分钟</small></div><Play :size="14"/></button></aside></div></template>
 <template v-else-if="path==='/account'"><div class="page-heading"><div><span class="eyebrow">YOUR ACCOUNT</span><h1>个人中心</h1><p>查看账号信息、管理登录记录和密码。</p></div><button class="outline" @click="logout"><LogOut :size="16"/>退出登录</button></div><div class="account-grid"><section class="panel"><span class="avatar large">{{auth.user?.username[0].toUpperCase()}}</span><h2>{{auth.user?.username}}</h2><p>学员编号 {{auth.user?.public_code}}</p><p class="muted">个人学习账号</p><button class="outline" @click="others">退出其他设备</button><h3>登录记录</h3><div v-for="s in sessions" :key="s.id" class="session-row"><ShieldCheck :size="18"/><div>{{s.current?'当前设备':'其他登录记录'}}<small>最近活动：{{new Date(s.last_seen_at).toLocaleString()}}</small></div><span v-if="s.current" class="tag">当前</span></div></section><form class="panel" @submit.prevent="changePassword"><h2>修改密码</h2><p class="muted">修改后需要使用新密码重新登录，其他设备也会退出。</p><label>当前密码<input v-model="pw.old_password" type="password" required autocomplete="current-password"></label><label>新密码<input v-model="pw.new_password" type="password" minlength="6" required autocomplete="new-password" placeholder="至少 6 位字符"></label><button class="primary" :disabled="busy">保存新密码</button></form></div></template>
 <template v-else><section class="empty"><h1>页面不存在</h1><RouterLink to="/">返回学习中心</RouterLink></section></template>
 </main><nav v-if="!isAuth" class="mobile-bottom-nav" aria-label="学员手机导航"><RouterLink to="/my-courses"><LayoutGrid :size="20"/><span>我的课程</span></RouterLink><RouterLink to="/courses"><BookOpen :size="20"/><span>探索课程</span></RouterLink><RouterLink to="/redeem"><Ticket :size="20"/><span>兑换课程</span></RouterLink><RouterLink to="/account"><UserRound :size="20"/><span>个人中心</span></RouterLink></nav><footer class="footer"><div class="footer-brand"><BrandLogo compact/><span>让成长，有迹可循。</span></div><span>HW Learning · 弘文寰宇学习平台</span><span><ShieldCheck :size="14"/>课程仅供本人授权学习</span></footer>

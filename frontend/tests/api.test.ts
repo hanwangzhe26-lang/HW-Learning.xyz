@@ -22,3 +22,9 @@ describe('security and recovery regressions',()=>{
    await expect(api('/courses')).rejects.toMatchObject({status:502,code:'INVALID_RESPONSE'})
  })
 })
+
+ it('bypasses browser read caches so a successful administrator update is not hidden by an older response',async()=>{
+  const fetch=vi.fn().mockResolvedValue({ok:true,status:200,json:async()=>({items:[]})});vi.stubGlobal('fetch',fetch)
+  await api('/courses',{cache:'force-cache'})
+  expect(fetch.mock.calls[0][1]).toMatchObject({cache:'no-store',method:'GET'})
+ })
