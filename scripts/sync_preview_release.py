@@ -14,7 +14,7 @@ import sys
 import time
 import uuid
 
-TARGET = '75a7b7402cd3a6f441c3dde7560fdd9bc8c27126'
+TARGET = 'a53e24d9fe74d63c440a16826540b1d6ee753526'
 PROJECT = 'hw-learning-preview'
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -90,7 +90,7 @@ def main():
         raise RuntimeError('仍有局域网入口，请先用原lan_preview.py --stop清理，再恢复原预览。')
     if not (ROOT / '.env.preview.json').is_file():
         raise RuntimeError('缺少原密码配置，未生成新密码。')
-    print('1/5 获取已验证的修复版本……', flush=True)
+    print('1/5 获取指定的界面更新版本……', flush=True)
     run(['git', 'fetch', 'origin', 'main'])
     run(['git', 'cat-file', '-e', TARGET + '^{commit}'])
     stack = find_stack()
@@ -148,6 +148,8 @@ def main():
         raise RuntimeError('API镜像内容不匹配，未启动新版本。')
     run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'sh', web_image, '-c',
          'grep -rl USERNAME_TAKEN /usr/share/nginx/html/assets >/dev/null'])
+    run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'sh', web_image, '-c',
+         'grep -rl prelaunch-2026-12-08 /usr/share/nginx/html/assets >/dev/null'])
     run(['docker', 'run', '--rm', '--network', 'none', '--user', 'nginx', '--entrypoint', 'sh', web_image, '-c',
          'test -r /usr/share/nginx/html/brand/hongwen-logo.jpg && test -r /usr/share/nginx/html/brand/favicon.svg'])
     print('镜像内容核验通过。5/5 启动公网预览；请输入原ngrok Authtoken。', flush=True)
