@@ -2,6 +2,7 @@
 Run from the original WSL checkout. Never reset it or replace its application files.
 """
 import argparse
+import ast
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -12,6 +13,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
@@ -27,9 +29,11 @@ def run(args, cwd=ROOT):
     return r.stdout
 
 
-def find_stack():
+def find_stack(allow_incomplete=False):
     ids = run(['docker', 'ps', '-aq', '--filter', 'label=com.docker.compose.project=' + PROJECT]).decode().split()
     if not ids:
+        if allow_incomplete:
+            return {}
         raise RuntimeError('原预览容器不存在，请先用原ngrok启动器恢复原预览。')
     found = {}
     for item in json.loads(run(['docker', 'inspect', *ids])):
@@ -38,9 +42,38 @@ def find_stack():
             if name in found:
                 raise RuntimeError('发现重复服务，未继续。')
             found[name] = item
-    if set(found) != {'db', 'api', 'web'}:
+    if set(found) != {'db', 'api', 'web'} and not allow_incomplete:
         raise RuntimeError('原db/api/web容器不完整，请先启动原有预览。')
     return found
+
+
+def ensure_backup_stack(target, domain):
+    stack = find_stack(allow_incomplete=True)
+    if set(stack) == {'db', 'api', 'web'}:
+        return stack
+    names = [PROJECT + '_preview_pgdata', PROJECT + '_preview_media']
+    inspected = subprocess.run(['docker', 'volume', 'inspect', *names], capture_output=True, text=True)
+    if inspected.returncode:
+        raise RuntimeError('无法确认原数据库和视频数据卷，停止恢复；未创建空数据库。')
+    volumes = json.loads(inspected.stdout)
+    if {v.get('Name') for v in volumes} != set(names) or any(
+            (v.get('Labels') or {}).get('com.docker.compose.project') != PROJECT for v in volumes):
+        raise RuntimeError('数据卷与原预览项目不匹配，未继续。')
+    source = run(['git', 'show', target + ':scripts/ngrok_preview.py'])
+    ast.parse(source)
+    fd, name = tempfile.mkstemp(prefix='restore-preview-', suffix='.py', dir=ROOT / 'scripts')
+    os.close(fd)
+    helper_path = Path(name)
+    try:
+        helper_path.write_bytes(source)
+        helper = runpy.run_path(str(helper_path))
+        config = helper['load_configuration']()
+        origin = helper['origin_for'](domain)
+        print('原容器缺失，已确认原数据卷；仅创建备份所需容器，不启动旧网页和 API。', flush=True)
+        helper['compose'](['create', '--no-recreate', '--no-build', '--pull', 'never', 'db', 'api', 'web'], config, origin)
+    finally:
+        helper_path.unlink(missing_ok=True)
+    return find_stack()
 
 
 def copy_deployment(source, destination):
@@ -106,7 +139,7 @@ def main():
     run(['git', 'fetch', 'origin', 'main'])
     target = resolve_target(args.ref)
     print('本次部署提交：' + target, flush=True)
-    stack = find_stack()
+    stack = ensure_backup_stack(target, args.domain)
     if not stack['db']['State']['Running']:
         run(['docker', 'start', stack['db']['Id']])
     for _ in range(90):

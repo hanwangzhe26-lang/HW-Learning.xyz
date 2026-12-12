@@ -11,12 +11,14 @@ on:
       - 'scripts/ngrok_preview.py'
       - 'scripts/tests/**'
       - '.github/workflows/web-preview.yml'
+      - '.github/scripts/**'
   pull_request:
     paths:
       - 'frontend/**'
       - 'infra/**'
       - 'scripts/**'
       - '.github/workflows/web-preview.yml'
+      - '.github/scripts/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,6 +42,8 @@ jobs:
         run: docker run --rm --network none hw-user-check npm test
       - name: Build both production apps
         run: docker build --build-arg HW_RELEASE="$GITHUB_SHA" --build-arg VITE_ORDER_SOURCE=demo -f infra/Dockerfile.web -t hw-web-check .
+      - name: Check recovery after old containers were deleted
+        run: python3 .github/scripts/check_preview_recovery.py
       - name: Verify Nginx configuration
         run: docker run --rm --network none --add-host api:127.0.0.1 --entrypoint nginx hw-web-check -t
       - name: Start isolated static server

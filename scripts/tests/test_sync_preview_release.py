@@ -116,3 +116,50 @@ class ResolveReleaseTests(unittest.TestCase):
     def test_invalid_revision_stops_before_preparing_a_release(self):
         with patch.object(sync,'run',return_value=b'not-a-commit'):
             with self.assertRaises(RuntimeError):sync.resolve_target('origin/main')
+
+class MissingContainerRecoveryTests(unittest.TestCase):
+    def volumes(self):
+        return [{'Name':sync.PROJECT+suffix,'Labels':{'com.docker.compose.project':sync.PROJECT}}
+                for suffix in ('_preview_pgdata','_preview_media')]
+
+    def test_complete_existing_stack_does_not_recreate_anything(self):
+        stack={key:{'Id':key} for key in ('db','api','web')}
+        with patch.object(sync,'find_stack',return_value=stack),patch.object(sync.subprocess,'run') as command:
+            self.assertEqual(sync.ensure_backup_stack('a'*40,'example.ngrok-free.dev'),stack)
+        command.assert_not_called()
+
+    def test_missing_volume_stops_before_loading_or_executing_recovery_code(self):
+        with patch.object(sync,'find_stack',return_value={}),patch.object(sync.subprocess,'run',return_value=type('R',(),{'returncode':1})()),patch.object(sync,'run') as git,patch.object(sync.runpy,'run_path') as loader:
+            with self.assertRaisesRegex(RuntimeError,'未创建空数据库'):sync.ensure_backup_stack('a'*40,'example.ngrok-free.dev')
+        git.assert_not_called();loader.assert_not_called()
+
+    def test_foreign_volume_is_not_adopted(self):
+        volumes=self.volumes();volumes[0]['Labels']['com.docker.compose.project']='another-project'
+        result=type('R',(),{'returncode':0,'stdout':json.dumps(volumes)})()
+        with patch.object(sync,'find_stack',return_value={}),patch.object(sync.subprocess,'run',return_value=result),patch.object(sync.runpy,'run_path') as loader:
+            with self.assertRaisesRegex(RuntimeError,'不匹配'):sync.ensure_backup_stack('a'*40,'example.ngrok-free.dev')
+        loader.assert_not_called()
+
+    def test_missing_containers_are_created_stopped_and_helper_is_cleaned_up(self):
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);(root/'scripts').mkdir()
+            restored={key:{'Id':key,'State':{'Running':False}} for key in ('db','api','web')}
+            result=type('R',(),{'returncode':0,'stdout':json.dumps(self.volumes())})()
+            compose=Mock();config={'private':'not-printed'}
+            helper={'load_configuration':lambda:config,'origin_for':lambda d:'https://'+d,'compose':compose}
+            def load(path):
+                self.assertEqual(Path(path).resolve().parents[1],root)
+                self.assertEqual(Path(path).read_text(),'# verified helper source\n')
+                return helper
+            with patch.object(sync,'ROOT',root),patch.object(sync,'find_stack',side_effect=[{},restored]),patch.object(sync.subprocess,'run',return_value=result),patch.object(sync,'run',return_value=b'# verified helper source\n'),patch.object(sync.runpy,'run_path',side_effect=load):
+                self.assertEqual(sync.ensure_backup_stack('a'*40,'example.ngrok-free.dev'),restored)
+            compose.assert_called_once_with(['create','--no-recreate','--no-build','--pull','never','db','api','web'],config,'https://example.ngrok-free.dev')
+            self.assertEqual(list((root/'scripts').iterdir()),[])
+
+    def test_incomplete_discovery_is_opt_in_and_duplicates_still_fail(self):
+        one={'Config':{'Labels':{'com.docker.compose.service':'db'}}}
+        with patch.object(sync,'run',side_effect=[b'db',json.dumps([one]).encode()]):
+            self.assertEqual(set(sync.find_stack(allow_incomplete=True)),{'db'})
+        with patch.object(sync,'run',side_effect=[b'db1 db2',json.dumps([one,one]).encode()]):
+            with self.assertRaisesRegex(RuntimeError,'重复'):sync.find_stack(allow_incomplete=True)
