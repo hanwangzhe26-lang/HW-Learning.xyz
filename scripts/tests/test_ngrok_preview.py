@@ -70,23 +70,38 @@ class NgrokPreviewTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 module.verify_health(object(), 'https://a.ngrok-free.dev')
 
-    def test_success_requires_homepage_and_real_javascript_not_interstitial(self):
-        health = json.dumps({'status': 'ok', 'database': 'postgresql', 'environment': 'preview'}).encode()
-        html = b'<html><script type="module" src="/assets/index-test.js"></script></html>'
-        responses = [('application/json', health), ('text/html', html), ('text/html', b'<p>Visit Site</p>')]
-        with patch.object(module, 'fetch', side_effect=responses):
-            with self.assertRaisesRegex(RuntimeError, '应用脚本'):
-                module.verify_public(object(), 'https://a.ngrok-free.dev')
-        responses[-1] = ('application/javascript', b'console.log("ok")')
-        with patch.object(module, 'fetch', side_effect=responses) as fetch:
-            module.verify_public(object(), 'https://a.ngrok-free.dev')
-            self.assertEqual(fetch.call_count, 3)
+    def public_responses(self):
+        health=json.dumps({'status':'ok','database':'postgresql','environment':'preview'}).encode()
+        release=json.dumps({'commit':'a'*40,'apps':{'student':'/','admin':'/admin/'}}).encode()
+        return [('application/json',health),('application/json',release),
+                ('text/html',b'<script type="module" src="/assets/index-user.js"></script>'),
+                ('application/javascript',b'user app'),
+                ('text/html',b'<script type="module" src="/admin/assets/index-admin.js"></script>'),
+                ('application/javascript',b'admin app')]
 
-    def test_health_only_is_not_accepted_as_a_complete_public_check(self):
-        health = json.dumps({'status': 'ok', 'database': 'postgresql', 'environment': 'preview'}).encode()
-        with patch.object(module, 'fetch', side_effect=[('application/json', health), ('text/html', b'Visit Site')]):
-            with self.assertRaisesRegex(RuntimeError, '应用入口'):
-                module.verify_public(object(), 'https://a.ngrok-free.dev')
+    def test_success_requires_both_real_applications_not_interstitials(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(module,'ROOT',Path(folder)):
+            for index in (3,5):
+                responses=self.public_responses();responses[index]=('text/html',b'Visit Site')
+                with patch.object(module,'fetch',side_effect=responses):
+                    with self.assertRaisesRegex(RuntimeError,'应用脚本'):module.verify_public(object(),'https://a.ngrok-free.dev')
+            with patch.object(module,'fetch',side_effect=self.public_responses()) as fetch:
+                module.verify_public(object(),'https://a.ngrok-free.dev');self.assertEqual(fetch.call_count,6)
+
+    def test_health_only_or_wrong_admin_base_is_not_success(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(module,'ROOT',Path(folder)):
+            responses=self.public_responses();responses[4]=responses[2]
+            with patch.object(module,'fetch',side_effect=responses):
+                with self.assertRaisesRegex(RuntimeError,'管理端.*应用入口'):module.verify_public(object(),'https://a.ngrok-free.dev')
+            responses=self.public_responses();responses[1]=('text/html',b'old app')
+            with patch.object(module,'fetch',side_effect=responses):
+                with self.assertRaisesRegex(RuntimeError,'旧镜像'):module.verify_public(object(),'https://a.ngrok-free.dev')
+
+    def test_mismatched_public_commit_is_not_reported_as_updated(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(module,'ROOT',Path(folder)):
+            (Path(folder)/'.env.sync-release.json').write_text(json.dumps({'commit':'b'*40}))
+            with patch.object(module,'fetch',side_effect=self.public_responses()):
+                with self.assertRaisesRegex(RuntimeError,'版本.*不一致'):module.verify_public(object(),'https://a.ngrok-free.dev')
 
     def exercise_main(self, agent_running):
         token = 'private-authtoken-fixture'

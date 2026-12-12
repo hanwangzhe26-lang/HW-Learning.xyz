@@ -110,16 +110,26 @@ def verify_health(opener, origin):
 
 def verify_public(opener, origin):
     verify_health(opener, origin)
-    mime, html = fetch(opener, origin + '/')
-    if 'text/html' not in mime:
-        raise RuntimeError('首页类型不正确')
-    scripts = re.findall(r'<script\b[^>]*\bsrc=["\']([^"\']+)["\']', html.decode(errors='replace'), re.I)
-    entry = next((path for path in scripts if re.fullmatch(r'/assets/[a-zA-Z0-9_-]+\.js', path)), None)
-    if not entry:
-        raise RuntimeError('首页没有返回构建后的应用入口')
-    mime, data = fetch(opener, origin + entry)
-    if not data or not any(kind in mime for kind in ('application/javascript', 'text/javascript')):
-        raise RuntimeError('应用脚本没有正常返回')
+    mime, data = fetch(opener, origin + '/release.json')
+    if 'application/json' not in mime:
+        raise RuntimeError('没有返回新版发布清单，可能仍在运行旧镜像')
+    release = json.loads(data)
+    if release.get('apps') != {'student': '/', 'admin': '/admin/'}:
+        raise RuntimeError('发布清单不包含双前端入口')
+    metadata = ROOT / '.env.sync-release.json'
+    if metadata.exists() and release.get('commit') != json.loads(metadata.read_text()).get('commit'):
+        raise RuntimeError('公网返回的版本与本次部署不一致')
+    for prefix, name in (('/', '学员端'), ('/admin/', '管理端')):
+        mime, html = fetch(opener, origin + prefix)
+        if 'text/html' not in mime:
+            raise RuntimeError(name + '页面类型不正确')
+        scripts = re.findall(r'<script\b[^>]*\bsrc=["\']([^"\']+)["\']', html.decode(errors='replace'), re.I)
+        entry = next((path for path in scripts if re.fullmatch(re.escape(prefix) + r'assets/[a-zA-Z0-9_-]+\.js', path)), None)
+        if not entry:
+            raise RuntimeError(name + '没有返回构建后的应用入口')
+        mime, data = fetch(opener, origin + entry)
+        if not data or not any(kind in mime for kind in ('application/javascript', 'text/javascript')):
+            raise RuntimeError(name + '应用脚本没有正常返回')
 
 
 def prepare_agent_config():

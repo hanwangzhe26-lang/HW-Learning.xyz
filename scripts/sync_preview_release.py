@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import runpy
 import shutil
@@ -14,7 +15,7 @@ import sys
 import time
 import uuid
 
-TARGET = '3bcb7e13ab4d1c297749d004d4039b433c4eb422'
+DEFAULT_REF = 'origin/main'
 PROJECT = 'hw-learning-preview'
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,7 +45,7 @@ def find_stack():
 
 def copy_deployment(source, destination):
     # Intentionally preserve deployment-only overrides, not unreviewed application changes.
-    for name in ('compose.preview.yaml', '.dockerignore', '.env.preview.json', '.env'):
+    for name in ('compose.preview.yaml', '.env.preview.json', '.env'):
         p = source / name
         if not p.exists():
             if name != '.env':
@@ -59,16 +60,26 @@ def copy_deployment(source, destination):
         if p.is_symlink():
             raise RuntimeError('部署目录含符号链接，未继续。')
         if p.is_file():
-            target = destination / 'infra' / p.relative_to(source / 'infra')
+            relative = p.relative_to(source / 'infra')
+            if relative.as_posix() in ('Dockerfile.web', 'nginx.conf'):
+                continue
+            target = destination / 'infra' / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(p, target)
 
 
+def resolve_target(ref):
+    value = run(['git', 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}']).decode().strip()
+    if not re.fullmatch(r'[0-9a-f]{40}', value):
+        raise RuntimeError('无法确定唯一提交版本，未继续。')
+    return value
+
+
 def prepare_public_assets(release):
-    public = release / 'frontend/public'
-    if not public.is_dir():
-        raise RuntimeError('缺少前端公开资源目录，未构建。')
-    paths = [public, *public.rglob('*')]
+    roots = [release / 'frontend' / app / 'public' for app in ('user-web', 'admin-web')]
+    if not all(p.is_dir() for p in roots):
+        raise RuntimeError('缺少新版双前端公开资源目录，未构建。')
+    paths = [p for root in roots for p in [root, *root.rglob('*')]]
     if any(p.is_symlink() for p in paths):
         raise RuntimeError('公开资源含符号链接，未修改权限。')
     for p in paths:
@@ -85,6 +96,7 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--domain', default='capably-speckled-crowbar.ngrok-free.dev')
+    parser.add_argument('--ref', default=DEFAULT_REF, help='要部署的提交或分支；默认获取最新 origin/main')
     args = parser.parse_args()
     if (ROOT / '.env.lan-preview.json').exists():
         raise RuntimeError('仍有局域网入口，请先用原lan_preview.py --stop清理，再恢复原预览。')
@@ -92,7 +104,8 @@ def main():
         raise RuntimeError('缺少原密码配置，未生成新密码。')
     print('1/5 获取指定的界面更新版本……', flush=True)
     run(['git', 'fetch', 'origin', 'main'])
-    run(['git', 'cat-file', '-e', TARGET + '^{commit}'])
+    target = resolve_target(args.ref)
+    print('本次部署提交：' + target, flush=True)
     stack = find_stack()
     if not stack['db']['State']['Running']:
         run(['docker', 'start', stack['db']['Id']])
@@ -106,7 +119,7 @@ def main():
         raise RuntimeError('原数据库未就绪，未执行同步。')
     print('2/5 备份原代码、配置、数据库和媒体……', flush=True)
     backup = ROOT / 'scripts/checkpoint_preview.py'
-    expected = run(['git', 'show', TARGET + ':scripts/checkpoint_preview.py'])
+    expected = run(['git', 'show', target + ':scripts/checkpoint_preview.py'])
     if not backup.is_file() or backup.read_bytes() != expected:
         raise RuntimeError('本地备份工具与已验证版本不同，未执行或覆盖。')
     result = subprocess.run([sys.executable, str(backup), 'backup'], cwd=ROOT)
@@ -115,7 +128,7 @@ def main():
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:6]
     release = ROOT.parent / ('HW-Learning-release-' + stamp)
     print('3/5 在独立目录准备新版本，原目录保持原样……', flush=True)
-    run(['git', 'worktree', 'add', '--detach', str(release), TARGET])
+    run(['git', 'worktree', 'add', '--detach', str(release), target])
     release.chmod(0o700)
     print('新版本目录：' + str(release), flush=True)
     copy_deployment(ROOT, release)
@@ -127,12 +140,12 @@ def main():
         tag = 'hw-learning-preview-' + service + ':rollback-' + stamp.lower()
         run(['docker', 'tag', stack[service]['Image'], tag])
         rollback[service] = {'image_id': stack[service]['Image'], 'tag': tag}
-    private_json(release / '.env.sync-release.json', {'commit': TARGET, 'original_root': str(ROOT), 'rollback_images': rollback})
+    private_json(release / '.env.sync-release.json', {'commit': target, 'original_root': str(ROOT), 'rollback_images': rollback})
     helper = runpy.run_path(str(release / 'scripts/ngrok_preview.py'))
     config = helper['load_configuration']()
     origin = helper['origin_for'](args.domain)
     print('4/5 重建api/web；构建完成前原容器继续保留……', flush=True)
-    helper['compose'](['build', 'api', 'web'], config, origin)
+    helper['compose'](['build', '--build-arg', 'HW_RELEASE=' + target, '--build-arg', 'VITE_ORDER_SOURCE=demo', 'api', 'web'], config, origin)
     # Query the resolved image names without printing the interpolated secret environment.
     override = json.dumps({'services': {'api': {'environment': {'APP_ORIGIN': origin}}}})
     r = subprocess.run(['docker', 'compose', '--project-name', PROJECT, '-f', str(release / 'compose.preview.yaml'), '-f', '-', 'config', '--format', 'json'],
@@ -148,19 +161,16 @@ def main():
     actual = run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'python', api_image, '-c', check]).decode().strip()
     if actual != expected_hash:
         raise RuntimeError('API镜像内容不匹配，未启动新版本。')
-    run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'sh', web_image, '-c',
-         'grep -rl USERNAME_TAKEN /usr/share/nginx/html/assets >/dev/null'])
-    run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'sh', web_image, '-c',
-         'grep -rl prelaunch-2026-12-08 /usr/share/nginx/html/assets >/dev/null'])
-    run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'sh', web_image, '-c',
-         'grep -rl automatic-30s /usr/share/nginx/html/assets >/dev/null'])
+    manifest = json.loads(run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'cat', web_image, '/usr/share/nginx/html/release.json']))
+    if manifest.get('commit') != target or manifest.get('apps') != {'student': '/', 'admin': '/admin/'}:
+        raise RuntimeError('前端镜像版本或应用入口不匹配，未启动新版本。')
     run(['docker', 'run', '--rm', '--network', 'none', '--user', 'nginx', '--entrypoint', 'sh', web_image, '-c',
-         'test -r /usr/share/nginx/html/brand/hongwen-logo.jpg && test -r /usr/share/nginx/html/brand/favicon.svg'])
+         'test -r /usr/share/nginx/html/index.html && test -r /usr/share/nginx/html/admin/index.html && test -r /usr/share/nginx/html/hongwen-mark.png && test -r /usr/share/nginx/html/admin/hongwen-mark.png'])
     print('镜像内容核验通过。5/5 启动公网预览；请输入原ngrok Authtoken。', flush=True)
     r = subprocess.run([sys.executable, str(release / 'scripts/ngrok_preview.py'), '--domain', args.domain], cwd=release)
     if r.returncode:
         raise RuntimeError('新版本公网检查未成功；目录与回退镜像已保留，未宣称部署成功。')
-    print('当前预览使用修复版本：' + TARGET, flush=True)
+    print('当前预览使用提交：' + target, flush=True)
     print('停止命令：python3 ' + str(release / 'scripts/ngrok_preview.py') + ' --stop')
     print('原工作目录、本地改动、数据库和媒体卷均保留。')
 

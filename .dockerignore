@@ -1,9 +1,17 @@
 .env
 .env.*
 !.env.example
+**/.env
+**/.env.*
+!frontend/user-web/.env.development
+!frontend/user-web/.env.production
+!frontend/admin-web/.env.development
+!frontend/admin-web/.env.production
 data
 **/node_modules
 **/__pycache__
 **/.pytest_cache
 frontend/dist
+frontend/*/dist
+frontend/*/.vite
 .git

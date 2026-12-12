@@ -19,12 +19,21 @@ class SyncReleaseTests(unittest.TestCase):
             for name in ('compose.preview.yaml', '.dockerignore', '.env.preview.json', '.env'):
                 (source / name).write_text('local-' + name)
             (source / 'infra').mkdir();(source / 'infra/nginx.conf').write_text('local-proxy')
+            (source / 'infra/Dockerfile.web').write_text('old-single-app')
+            (source / 'infra/Dockerfile.api').write_text('local-api-network-fix')
+            (destination / 'infra').mkdir()
+            (destination / 'infra/nginx.conf').write_text('reviewed-dual-routing')
+            (destination / 'infra/Dockerfile.web').write_text('reviewed-dual-build')
+            (destination / '.dockerignore').write_text('reviewed-ignore')
             (source / 'Student.vue').write_text('custom-original-page')
             (destination / 'Student.vue').write_text('reviewed-fixed-page')
             sync.copy_deployment(source, destination)
             self.assertEqual((source / 'Student.vue').read_text(), 'custom-original-page')
             self.assertEqual((destination / 'Student.vue').read_text(), 'reviewed-fixed-page')
-            self.assertEqual((destination / 'infra/nginx.conf').read_text(), 'local-proxy')
+            self.assertEqual((destination / 'infra/nginx.conf').read_text(), 'reviewed-dual-routing')
+            self.assertEqual((destination / 'infra/Dockerfile.web').read_text(), 'reviewed-dual-build')
+            self.assertEqual((destination / 'infra/Dockerfile.api').read_text(), 'local-api-network-fix')
+            self.assertEqual((destination / '.dockerignore').read_text(), 'reviewed-ignore')
             self.assertEqual((destination / '.env.preview.json').stat().st_mode & 0o777, 0o600)
 
     def test_symlink_config_is_refused(self):
@@ -61,6 +70,7 @@ class SyncReleaseTests(unittest.TestCase):
             calls=[]
             def call(args,cwd=root):
                 calls.append(args)
+                if args[:2]==['git','rev-parse']: return b'a'*40
                 return b'backup-code' if args[:2]==['git','show'] else b''
             results=[type('Result',(),{'returncode':0})(),type('Result',(),{'returncode':1})()]
             with patch.object(sync,'ROOT',root),patch.object(sync,'find_stack',return_value=stack),patch.object(sync,'run',side_effect=call),patch.object(sync.subprocess,'run',side_effect=results),patch('sys.argv',['sync_preview_release.py']):
@@ -75,10 +85,11 @@ class PublicAssetPermissionsTests(unittest.TestCase):
     def test_restricted_public_assets_become_readable_but_secrets_stay_private(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
-            brand=root/'frontend/public/brand';brand.mkdir(parents=True)
+            brand=root/'frontend/user-web/public/brand';brand.mkdir(parents=True)
+            (root/'frontend/admin-web/public').mkdir(parents=True)
             logo=brand/'logo.jpg';logo.write_bytes(b'original-image-bytes')
             secret=root/'.env.preview.json';secret.write_text('private');secret.chmod(0o600)
-            for p in [root/'frontend/public',brand]:p.chmod(0o700)
+            for p in [root/'frontend/user-web/public',brand]:p.chmod(0o700)
             logo.chmod(0o600)
             sync.prepare_public_assets(root)
             self.assertEqual(brand.stat().st_mode&0o777,0o755)
@@ -88,8 +99,20 @@ class PublicAssetPermissionsTests(unittest.TestCase):
 
     def test_public_symlink_is_rejected_before_permission_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);public=root/'frontend/public';public.mkdir(parents=True)
+            root=Path(tmp);public=root/'frontend/user-web/public';public.mkdir(parents=True)
+            (root/'frontend/admin-web/public').mkdir(parents=True)
             outside=root/'secret';outside.write_text('private');outside.chmod(0o600)
             (public/'link').symlink_to(outside)
             with self.assertRaises(RuntimeError):sync.prepare_public_assets(root)
             self.assertEqual(outside.stat().st_mode&0o777,0o600)
+
+class ResolveReleaseTests(unittest.TestCase):
+    def test_default_follows_fetched_main_and_records_an_immutable_sha(self):
+        self.assertEqual(sync.DEFAULT_REF,'origin/main')
+        with patch.object(sync,'run',return_value=b'a'*40+b'\n') as run:
+            self.assertEqual(sync.resolve_target('origin/main'),'a'*40)
+        self.assertIn('--end-of-options',run.call_args.args[0])
+        self.assertEqual(run.call_args.args[0][-1],'origin/main^{commit}')
+    def test_invalid_revision_stops_before_preparing_a_release(self):
+        with patch.object(sync,'run',return_value=b'not-a-commit'):
+            with self.assertRaises(RuntimeError):sync.resolve_target('origin/main')
