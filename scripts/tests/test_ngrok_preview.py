@@ -156,3 +156,23 @@ class NgrokPreviewTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class CompressedFetchTests(unittest.TestCase):
+    def test_fetch_requests_and_decodes_gzip_for_large_frontend_entries(self):
+        import gzip
+        from unittest.mock import Mock
+        response=io.BytesIO(gzip.compress(b'new app script'))
+        response.status=200
+        response.headers={'Content-Type':'application/javascript','Content-Encoding':'gzip'}
+        opener=Mock();opener.open.return_value=response
+        self.assertEqual(module.fetch(opener,'https://a.ngrok-free.dev/assets/app.js'),('application/javascript',b'new app script'))
+        self.assertEqual(opener.open.call_args.args[0].get_header('Accept-encoding'),'gzip')
+
+    def test_decompression_is_bounded(self):
+        import gzip
+        from unittest.mock import Mock
+        response=io.BytesIO(gzip.compress(b'x'*(4*1024*1024+1)))
+        response.status=200
+        response.headers={'Content-Encoding':'gzip'}
+        opener=Mock();opener.open.return_value=response
+        with self.assertRaisesRegex(RuntimeError,'解压'):module.fetch(opener,'https://a.ngrok-free.dev/assets/app.js')

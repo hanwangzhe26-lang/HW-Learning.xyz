@@ -5,6 +5,8 @@ passed through the Docker client's environment, and never written to project fil
 """
 import argparse
 import getpass
+import gzip
+import io
 import json
 import os
 from pathlib import Path
@@ -91,12 +93,18 @@ def compose(args, config, origin):
 def fetch(opener, url):
     # Officially supported header skips ngrok's free-tier browser interstitial
     # for machine checks. Browsers may still show the initial Visit Site page.
-    request = Request(url, headers={'ngrok-skip-browser-warning': '1',
+    request = Request(url, headers={'ngrok-skip-browser-warning': '1', 'Accept-Encoding': 'gzip',
                                     'User-Agent': 'HW-Learning-preview-check/1'})
-    with opener.open(request, timeout=5) as response:
-        data = response.read(2 * 1024 * 1024 + 1)
-        if response.status != 200 or len(data) > 2 * 1024 * 1024:
+    with opener.open(request, timeout=10) as response:
+        limit = 4 * 1024 * 1024
+        data = response.read(limit + 1)
+        if response.status != 200 or len(data) > limit:
             raise RuntimeError('响应状态或资源大小不符合预期')
+        if response.headers.get('Content-Encoding', '').lower() == 'gzip':
+            with gzip.GzipFile(fileobj=io.BytesIO(data)) as decoded:
+                data = decoded.read(limit + 1)
+            if len(data) > limit:
+                raise RuntimeError('解压后的资源大小不符合预期')
         return response.headers.get('Content-Type', ''), data
 
 
