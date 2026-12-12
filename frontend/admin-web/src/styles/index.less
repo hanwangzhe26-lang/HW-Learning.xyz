@@ -1,0 +1,140 @@
+@import './var.css';
+@import 'element-plus/theme-chalk/dark/css-vars.css';
+
+:root {
+  --el-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  --el-color-primary: #0071e3;
+  --el-color-primary-light-3: #4d9eec;
+  --el-color-primary-light-5: #80b9f1;
+  --el-color-primary-light-7: #b3d4f7;
+  --el-color-primary-light-8: #cce4ff;
+  --el-color-primary-light-9: #e8f2ff;
+  --el-color-primary-dark-2: #0066cc;
+
+  --el-color-success: #0071e3;
+  --el-color-success-light-3: #4d9eec;
+  --el-color-success-light-5: #80b9f1;
+  --el-color-success-light-7: #b3d4f7;
+  --el-color-success-light-8: #cce4ff;
+  --el-color-success-light-9: #e8f2ff;
+  --el-color-success-dark-2: #0066cc;
+
+  --el-color-warning: #ff9f0a;
+  --el-color-warning-light-3: #ffb84d;
+  --el-color-warning-light-5: #ffcc80;
+  --el-color-warning-light-7: #ffe0b3;
+  --el-color-warning-light-8: #ffebcc;
+  --el-color-warning-light-9: #fff4e5;
+  --el-color-warning-dark-2: #cc7f08;
+
+  --el-color-danger: #ff3b30;
+  --el-color-danger-light-3: #ff6b62;
+  --el-color-danger-light-5: #ff9d97;
+  --el-color-danger-light-7: #ffc4c0;
+  --el-color-danger-light-8: #ffd8d5;
+  --el-color-danger-light-9: #ffecea;
+  --el-color-danger-dark-2: #cc2f26;
+
+  --el-color-info: #86868b;
+  --el-color-info-light-9: #f5f5f7;
+}
+
+// 解决抽屉弹出时，body宽度变化的问题
+.el-popup-parent--hidden {
+  width: 100% !important;
+}
+
+.admin-page {
+  padding: 20px 22px 28px;
+}
+
+.admin-page__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.admin-page__title h1 {
+  margin: 0;
+  color: #1d1d1f;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.admin-page__title p {
+  margin: 6px 0 0;
+  color: #6e6e73;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.admin-panel {
+  padding: 18px;
+  border: 1px solid #d2d2d7;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(29, 29, 31, 0.03);
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.admin-toolbar__left,
+.admin-toolbar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.admin-muted {
+  color: #86868b;
+  font-size: 12px;
+}
+
+.admin-table-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-table-title strong {
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-table-title small {
+  color: #86868b;
+  font-size: 11px;
+}
+
+.admin-code {
+  color: #86868b;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.el-table {
+  --el-table-header-bg-color: #f5f5f7;
+  --el-table-header-text-color: #6e6e73;
+  --el-table-row-hover-bg-color: #f5f5f7;
+  --el-table-border-color: #f5f5f7;
+}

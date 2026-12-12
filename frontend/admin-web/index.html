@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/hongwen-mark.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1d1d1f" />
+    <title>弘文寰宇 · 运营后台</title>
+  </head>
+  <body>
+    <div id="app">
+      <style>
+        .app-loading {
+          display: flex;
+          width: 100%;
+          height: 100%;
+          justify-content: center;
+          align-items: center;
+          flex-direction: column;
+          background: #f3f6f4;
+        }
+        .app-loading .app-loading-wrap {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          display: flex;
+          transform: translate3d(-50%, -50%, 0);
+          justify-content: center;
+          align-items: center;
+          flex-direction: column;
+        }
+        .app-loading .app-loading-title {
+          margin-bottom: 26px;
+          color: #0071e3;
+          font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+          font-size: 18px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-align: center;
+        }
+        .app-loading .app-loading-item {
+          position: relative;
+          display: inline-block;
+          width: 42px;
+          height: 42px;
+          border-radius: 50%;
+          border: 3px solid #cce4ff;
+          border-top-color: #0071e3;
+          animation: admin-loader 0.9s linear infinite;
+        }
+        @keyframes admin-loader {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      </style>
+      <div class="app-loading">
+        <div class="app-loading-wrap">
+          <div class="app-loading-title">弘文寰宇 · 运营后台</div>
+          <div class="app-loading-item"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
