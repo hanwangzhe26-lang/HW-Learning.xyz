@@ -1,0 +1,14 @@
+# Local development only: expose the API to the host so Vite can proxy /api.
+# Usage:
+#   docker compose -p hw-learning-local -f compose.yaml -f compose.local.yaml up -d db api
+services:
+  api:
+    image: hw-learning-api:latest
+    ports:
+      - "127.0.0.1:8000:8000"
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.241.0/24

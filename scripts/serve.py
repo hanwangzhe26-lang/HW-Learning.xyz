@@ -46,7 +46,7 @@ if '--test' in sys.argv:
 api_process=subprocess.Popen([sys.executable,str(root/'scripts/run_backend.py')]);children.append(api_process)
 port=os.environ.get('PORT','5173')
 if '--port' in sys.argv: port=sys.argv[sys.argv.index('--port')+1]
-children.append(subprocess.Popen(['npm','run','dev','--','--host','127.0.0.1','--port',port,'--strictPort'],cwd=root/'frontend'))
+children.append(subprocess.Popen(['npm','run','dev','--','--host','127.0.0.1','--port',port,'--strictPort'],cwd=root/'frontend'/'user-web'))
 if os.environ.get('HW_BROWSER_DELIVERY')=='1' and '--http-check' not in sys.argv:
     qa_helper=subprocess.Popen([sys.executable,str(root/'scripts/browser_delivery.py')])
 if '--http-check' in sys.argv:
